@@ -47,7 +47,8 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 ```
 src/ThixFred.Core       (no UI) models, business layer (static classes), infrastructure, native code
   MatCloud/             COPY of MatCloud's contract (sign-in, general sync SyncContract, MatCloudClient) – never edited here
-  Models/               AppSettings (+ PluginPreference, CloudSettings), SearchResult (ResultKind, LaunchAction(Kind), ResultIcon,
+  Models/               AppSettings (+ PluginPreference, CloudSettings; the settings window WindowX / WindowY / WindowWidth / WindowHeight /
+                        WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it), SearchResult (ResultKind, LaunchAction(Kind), ResultIcon,
                         LaunchOutcome, SystemCommand, AppCommand), LauncherTheme (+ ThemeBackdrop), WebSearch, Plugin.cs (PluginManifest,
                         PluginInfo, UserScript, StoreItem/Catalog/Listing, enums), Hotkey, BusinessException
   Business/             SearchService (THE search: keyword first – terminal ">", "kill", plugins, web search keywords –, then calculator,
@@ -92,7 +93,9 @@ src/ThixFred            (Avalonia app)
                         Flat = a plain window – a theme of another kind raises RebuildRequested and App builds a new launcher,
                         because Windows does not turn a glass window into a plain one cleanly), LauncherView (the themed content,
                         pooled rows, the terminal output – also the preview of the theme editor), IconImages
-  MainWindow            the settings window: MatTitleBar ("Launcher öffnen", hotkey), MatNav (Plugins, Store, Themes, Websuchen;
+  MainWindow            the settings window: starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its
+                        default size, maximised or full screen again on the screen where it was – else the primary one – with normal bounds that
+                        fit; PlacementChanged → SettingsService.Remember); MatTitleBar ("Launcher öffnen", hotkey), MatNav (Plugins, Store, Themes, Websuchen;
                         Einstellungen; cloud state at the foot; version = About), page host with a back stack (OpenPage/GoBack, Esc)
   Pages/                PluginsPage + PluginEditPage + ScriptEditPage (tabs Allgemein | Skript | Testen), StorePage + StoreItemPage,
                         ThemesPage + ThemeEditPage (live preview), WebSearchesPage + WebSearchEditPage, SettingsPage (Allgemein |
@@ -103,7 +106,7 @@ src/ThixFred            (Avalonia app)
                         EditLayout (the list page and the create/update page), ActionBar, FormErrors, IconLabel, InfoBar, KeyCaps,
                         HotkeyRecorder
   Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow), ConfirmDialog, ProblemReportDialog
-  MatDesktop/           COPY of MatDesign's desktop toolkit (never edited here)
+  MatDesktop/           COPY of MatDesign's desktop toolkit (0.4.0, never edited here)
 store/                  the store's sources: plugins/<id>/plugin.json + scripts, themes/<id>.json (README there: the format)
 tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
 ```

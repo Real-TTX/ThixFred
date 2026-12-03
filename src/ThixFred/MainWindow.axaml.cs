@@ -22,7 +22,6 @@ namespace ThixFred;
 /// </summary>
 public partial class MainWindow : MatWindow
 {
-    private readonly DispatcherTimer _sizeTimer = new() { Interval = TimeSpan.FromMilliseconds(600) };
     private readonly MatNavItem _navPlugins;
     private readonly MatNavItem _navStore;
     private readonly MatNavItem _navThemes;
@@ -45,8 +44,10 @@ public partial class MainWindow : MatWindow
         _themes = new(() => new ThemesPage(this));
         _webSearches = new(() => new WebSearchesPage(this));
         var settings = SettingsService.Get();
-        Width = settings.WindowWidth;
-        Height = settings.WindowHeight;
+        var defaults = new AppSettings();
+        RestorePlacement(
+            new MatWindowPlacement(settings.WindowX, settings.WindowY, settings.WindowWidth, settings.WindowHeight, MatWindowPlacement.ParseMode(settings.WindowMode)),
+            new Size(defaults.WindowWidth, defaults.WindowHeight));
 
         // The X (and Esc, Alt+F4) only hides: ThixFred keeps running in the tray / menu bar (DESK-06).
         TitleBar.Logo = Ui.Logo;
@@ -79,19 +80,14 @@ public partial class MainWindow : MatWindow
         };
         AddToMenuFoot();
 
-        _sizeTimer.Tick += (_, _) =>
+        PlacementChanged += (_, placement) => SettingsService.Remember(current => current with
         {
-            _sizeTimer.Stop();
-            if (WindowState == WindowState.Normal)
-            {
-                SettingsService.Remember(current => current with { WindowWidth = Width, WindowHeight = Height });
-            }
-        };
-        Resized += (_, _) =>
-        {
-            _sizeTimer.Stop();
-            _sizeTimer.Start();
-        };
+            WindowX = placement.X,
+            WindowY = placement.Y,
+            WindowWidth = placement.Width,
+            WindowHeight = placement.Height,
+            WindowMode = placement.Mode.ToString(),
+        });
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         UpdateCoordinator.Checked += (_, _) => Ui.Post(RefreshUpdate);
