@@ -362,6 +362,19 @@ public sealed class PluginTests
         Assert.NotEmpty(SearchService.Search("chrome", 8)); // the launcher itself works
     }
 
+    [Fact]
+    public void The_window_place_and_mode_are_remembered_and_a_strange_mode_is_normal()
+    {
+        using var data = new TestData();
+        Assert.Equal((null, null, "Normal"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowX = -1800, WindowY = 120, WindowMode = "Maximized" });
+        Assert.Equal((-1800, 120, "Maximized"), (SettingsService.Get().WindowX, SettingsService.Get().WindowY, SettingsService.Get().WindowMode));
+
+        SettingsService.Remember(settings => settings with { WindowMode = "Minimized" });
+        Assert.Equal("Normal", SettingsService.Get().WindowMode);
+    }
+
     [Theory]
     [InlineData("Alt+Space", true)]
     [InlineData("Ctrl+Space", true)]

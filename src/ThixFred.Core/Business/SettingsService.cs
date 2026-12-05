@@ -55,7 +55,9 @@ public static class SettingsService
         return settings;
     }
 
-    /// <summary>Things the app remembers by itself (window size, folded menu, tiles or list, welcome shown, the last search): no configuration lock.</summary>
+    private static readonly HashSet<string> WindowModes = new(StringComparer.Ordinal) { "Normal", "Maximized", "FullScreen" };
+
+    /// <summary>Things the app remembers by itself (window place, size and mode, folded menu, tiles or list, welcome shown, the last search): no configuration lock.</summary>
     public static AppSettings Remember(Func<AppSettings, AppSettings> change)
     {
         var current = SettingsStore.Read();
@@ -64,6 +66,9 @@ public static class SettingsService
         {
             WindowWidth = Math.Clamp(next.WindowWidth, 640, 4000),
             WindowHeight = Math.Clamp(next.WindowHeight, 420, 3000),
+            WindowX = next.WindowX,
+            WindowY = next.WindowY,
+            WindowMode = WindowModes.Contains(next.WindowMode) ? next.WindowMode : "Normal",
             IsSidebarCollapsed = next.IsSidebarCollapsed,
             ListLooks = next.ListLooks,
             WelcomeShown = next.WelcomeShown,
