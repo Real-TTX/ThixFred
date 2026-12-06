@@ -55,6 +55,8 @@ public partial class SettingsPage : UserControl
                 AutostartService.Disable();
             }
         });
+        TrayRow.Description = TrayBehavior.Description;
+        TraySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { MinimizeToTray = TraySwitch.IsChecked == true }));
         HideSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { HideOnDeactivate = HideSwitch.IsChecked == true }));
         KeepQuerySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { KeepLastQuery = KeepQuerySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
@@ -120,6 +122,8 @@ public partial class SettingsPage : UserControl
             HotkeyResetButton.IsVisible = settings.Hotkey != HotkeyService.DefaultHotkey;
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
+            TraySwitch.IsChecked = settings.MinimizeToTray;
+            TraySwitch.IsEnabled = !locked;
             HideSwitch.IsChecked = settings.HideOnDeactivate;
             KeepQuerySwitch.IsChecked = settings.KeepLastQuery;
             ThemeChoice.SelectedIndex = (int)settings.Theme;

@@ -4,7 +4,8 @@
 #
 #   scripts/package-macos.sh <publish folder> <rid: osx-arm64|osx-x64> <version> <build number> <output folder>
 #
-# Runs on macOS (iconutil, codesign, ditto, hdiutil). The app lives in the menu bar (LSUIElement: no Dock icon).
+# Runs on macOS (iconutil, codesign, ditto, hdiutil). The app lives in the menu bar; whether it shows in the Dock is its setting
+# "Anwendung ins Tray minimieren" (TrayBehavior: on, in the Dock only while its settings window is open), so Info.plist has no LSUIElement.
 # Without an Apple Developer ID the app is signed ad hoc (needed on Apple Silicon); Gatekeeper then asks once
 # (right click > Öffnen, or System Settings > Privacy & Security). Running a command in Terminal or iTerm uses AppleScript:
 # macOS asks once for the permission to control that app.
@@ -66,8 +67,6 @@ cat > "$app/Contents/Info.plist" <<PLIST
   <string>13.0</string>
   <key>LSApplicationCategoryType</key>
   <string>public.app-category.productivity</string>
-  <key>LSUIElement</key>
-  <true/>
   <key>NSHighResolutionCapable</key>
   <true/>
   <key>CFBundleDevelopmentRegion</key>
