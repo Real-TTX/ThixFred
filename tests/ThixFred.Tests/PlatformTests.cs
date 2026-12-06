@@ -54,12 +54,17 @@ public sealed class PlatformTests : IDisposable
         Assert.Contains("Installation abgeschlossen", steps);
         Assert.Equal([".fred"], InstallerOptions.Current().FileTypes);
         Assert.False(AutostartService.IsEnabled());
+        Assert.True(SettingsService.Get().MinimizeToTray, "not given: the default of installer.json");
 
         // An update keeps the shortcuts as they are; a given option changes it.
         InstallService.Install(source, null, _ => { });
         Assert.True(File.Exists(InstallService.DesktopShortcut));
         InstallService.Install(source, new InstallChoices(FileTypes: []), _ => { });
         Assert.Empty(InstallerOptions.Current().FileTypes!);
+        Assert.True(SettingsService.Get().MinimizeToTray, "an update keeps it");
+        InstallService.Install(source, new InstallChoices(MinimizeToTray: false), _ => { });
+        Assert.False(SettingsService.Get().MinimizeToTray);
+        Assert.False(InstallerOptions.Current().MinimizeToTray);
         Assert.True(File.Exists(InstallService.DesktopShortcut));
 
         var removeLater = InstallService.Uninstall(deleteUserData: false, _ => { });
@@ -83,11 +88,18 @@ public sealed class PlatformTests : IDisposable
         Assert.Equal([".md"], InstallerOptions.Parse(["--update", "--file-types=default"]).Choices.FileTypes);
         Assert.Empty(InstallerOptions.Parse(["--configure", "--file-types=none"]).Choices.FileTypes!);
         Assert.Equal(SetupAction.None, InstallerOptions.Parse(["--autostart"]).Action);
+        Assert.False(InstallerOptions.Parse(["--configure", "--minimize-to-tray=no"]).Choices.MinimizeToTray);
+        Assert.True(InstallerOptions.Parse(["--quiet", "--minimize-to-tray=ja"]).Choices.MinimizeToTray);
+        Assert.Equal(["--minimize-to-tray=yes"], InstallerOptions.ToArguments(new InstallChoices(MinimizeToTray: true)));
 
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--autostart=vielleicht"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--file-types=.docx"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--color=blue"]));
         Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--tray", "--autostart=yes"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=maybe"]));
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--tray", "--minimize-to-tray=no"]));
+        InstallerOptions.UseConfigForTests(InstallerOptions.Config with { MinimizeToTray = null });
+        Assert.Throws<BusinessException>(() => InstallerOptions.Parse(["--quiet", "--minimize-to-tray=yes"]));
     }
 
     [Fact]
@@ -97,8 +109,26 @@ public sealed class PlatformTests : IDisposable
         Assert.NotNull(config.Autostart);
         Assert.NotNull(config.DesktopShortcut);
         Assert.NotNull(config.AutomaticUpdates);
+        Assert.NotNull(config.MinimizeToTray);
         Assert.Empty(config.FileTypes);
         Assert.Equal((false, true, true), (InstallerOptions.Defaults.DesktopShortcut, InstallerOptions.Defaults.Autostart, InstallerOptions.Defaults.AutomaticUpdates));
+        Assert.True(InstallerOptions.Defaults.MinimizeToTray); // ThixFred lives in the tray and opens with its shortcut: into the tray by default
+    }
+
+    [Fact]
+    public void The_setup_assistant_asks_what_installer_json_offers_with_its_defaults()
+    {
+        if (!OperatingSystem.IsWindows())
+        {
+            return;
+        }
+
+        var options = ThixFred.Setup.ThixFredSetup.Options().ToDictionary(option => option.Key, option => option.IsOn);
+        Assert.Equal(new Dictionary<string, bool> { ["autostart"] = true, ["tray"] = true, ["shortcut"] = false, ["updates"] = true }, options);
+        var choices = ThixFred.Setup.ThixFredSetup.Choices(options);
+        Assert.Equal((false, true, true, true), (choices.DesktopShortcut, choices.Autostart, choices.AutomaticUpdates, choices.MinimizeToTray));
+        Assert.Empty(choices.FileTypes!);
+        Assert.False(ThixFred.Setup.ThixFredSetup.Choices(new Dictionary<string, bool> { ["tray"] = false }).MinimizeToTray);
     }
 
     [Fact]

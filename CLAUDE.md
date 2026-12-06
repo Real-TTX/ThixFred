@@ -47,7 +47,7 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 ```
 src/ThixFred.Core       (no UI) models, business layer (static classes), infrastructure, native code
   MatCloud/             COPY of MatCloud's contract (sign-in, general sync SyncContract, MatCloudClient) – never edited here
-  Models/               AppSettings (+ PluginPreference, CloudSettings; the settings window WindowX / WindowY / WindowWidth / WindowHeight /
+  Models/               AppSettings (+ PluginPreference, CloudSettings; MinimizeToTray = "Anwendung ins Tray minimieren", on by default; the settings window WindowX / WindowY / WindowWidth / WindowHeight /
                         WindowMode – MatDesktop's MatWindowPlacement, only SettingsService.Remember writes it), SearchResult (ResultKind, LaunchAction(Kind), ResultIcon,
                         LaunchOutcome, SystemCommand, AppCommand), LauncherTheme (+ ThemeBackdrop), WebSearch, Plugin.cs (PluginManifest,
                         PluginInfo, UserScript, StoreItem/Catalog/Listing, enums), Hotkey, BusinessException
@@ -66,9 +66,10 @@ src/ThixFred.Core       (no UI) models, business layer (static classes), infrast
                         and zip-path check, update, uninstall), ConfigSync (what goes to the cloud: collections settings, themes,
                         websearches, scripts, store; index sync.json) + SyncService (sign-in browser/password, the loop),
                         InstallerOptions (SETUP-08 of MatDesign: installer.json – embedded, and as "installer" in the update
-                        manifest – says what the setup offers: desktop shortcut, autostart, automatic updates, file types; the
-                        command line --quiet / --update / --configure [--desktop-shortcut=yes|no --autostart=yes|no
-                        --automatic-updates=yes|no --file-types=.a,.b|none|default] [--start], a wrong value = exit code 2;
+                        manifest – says what the setup offers: desktop shortcut, autostart, automatic updates, minimizeToTray
+                        ("Anwendung ins Tray minimieren", default on), file types; the command line --quiet / --update / --configure
+                        [--desktop-shortcut=yes|no --autostart=yes|no --automatic-updates=yes|no --minimize-to-tray=yes|no
+                        --file-types=.a,.b|none|default] [--start], a wrong value = exit code 2;
                         Current/Apply; file types: Platform/Windows/FileAssociations in HKCU\Software\Classes, Platform/Mac/
                         MacFileAssociations with Launch Services),
                         SettingsService, HotkeyService, AccessPolicy (LockConfiguration, DisableCloud, DisableUpdates,
@@ -93,7 +94,14 @@ src/ThixFred            (Avalonia app)
                         Flat = a plain window – a theme of another kind raises RebuildRequested and App builds a new launcher,
                         because Windows does not turn a glass window into a plain one cleanly), LauncherView (the themed content,
                         pooled rows, the terminal output – also the preview of the theme editor), IconImages
-  MainWindow            the settings window: starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its
+  TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (Windows / macOS words, the same
+                        in Einstellungen, the setup and ThixLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
+                        SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows), ApplyDock (macOS:
+                        the activation policy – regular while the settings window is shown, accessory when it hides; the launcher stays out
+                        of the Dock; off: always in the Dock; Program sets ShowInDock from the setting). Off: no tray icon, the X / Alt+F4 /
+                        Cmd+W of the settings window end ThixFred (MainWindow.ExitRequested → App.ExitApplication), every start opens the
+                        launcher; Esc hides the settings window only while on, it never ends ThixFred
+  MainWindow            the settings window (closing goes through CloseToTrayOrExit: on, it hides into the tray, off, ExitRequested): starts where it was (MatWindow.RestorePlacement: off the screens connected now centred in its
                         default size, maximised or full screen again on the screen where it was – else the primary one – with normal bounds that
                         fit; PlacementChanged → SettingsService.Remember); MatTitleBar ("Launcher öffnen", hotkey), MatNav (Plugins, Store, Themes, Websuchen;
                         Einstellungen; cloud state at the foot; version = About), page host with a back stack (OpenPage/GoBack, Esc)
@@ -105,7 +113,8 @@ src/ThixFred            (Avalonia app)
                         ListLayout (with a look key: tiles or rows, remembered per page in AppSettings.ListLooks, local only) and
                         EditLayout (the list page and the create/update page), ActionBar, FormErrors, IconLabel, InfoBar, KeyCaps,
                         HotkeyRecorder
-  Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow), ConfirmDialog, ProblemReportDialog
+  Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow; the switches autostart, "tray", shortcut, updates and the file
+                        types from installer.json), ConfirmDialog, ProblemReportDialog
   MatDesktop/           COPY of MatDesign's desktop toolkit (0.4.0, never edited here)
 store/                  the store's sources: plugins/<id>/plugin.json + scripts, themes/<id>.json (README there: the format)
 tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
@@ -141,6 +150,7 @@ tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
 - Branches: `main` = release, `dev` = nightly. **Commits are authored by Matthias Schmoldt only – no co-author trailers, no
   other names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 trimmed single file = `ThixFredSetup.exe`, self test), macOS
-  (test, osx-arm64 + osx-x64, `scripts/package-macos.sh` → dmg/zip), publish (manifest `thixfred-update.json`, rolling releases
+  (test, osx-arm64 + osx-x64, `scripts/package-macos.sh` → dmg/zip; Info.plist without `LSUIElement`: the Dock follows "Anwendung ins
+  Tray minimieren"), publish (manifest `thixfred-update.json`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
 - `.github/workflows/store.yml`: builds `store/` (every branch, artifact) and publishes it on main in the release `store-channel`.

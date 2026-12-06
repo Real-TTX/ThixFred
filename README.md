@@ -41,6 +41,10 @@ die **ThixCloud** (MatCloud), damit ThixFred auf allen deinen Computern gleich e
 - **Tray / Menüleiste**, **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit optionalem
   **Full-Auto-Update**, Richtlinien für Administratoren. Nach „Update installieren“ kommt ThixFred mit dem Einstellungsfenster
   zurück, ein Update im Hintergrund startet es wieder still im Tray.
+- **Anwendung ins Tray minimieren** (Einstellungen › Allgemein, vorausgewählt): Schließen versteckt das Einstellungsfenster,
+  ThixFred läuft im Infobereich / in der Menüleiste weiter (macOS: im Dock nur, solange das Einstellungsfenster offen ist).
+  Aus: kein Symbol im Tray, Schließen des Einstellungsfensters beendet ThixFred, jeder Start öffnet den Launcher, auf dem Mac
+  eine gewöhnliche App im Dock; das Tastenkürzel öffnet den Launcher in beiden Fällen.
 
 | Plugins | Skript schreiben | Store |
 |---|---|---|
@@ -67,7 +71,8 @@ die **ThixCloud** (MatCloud), damit ThixFred auf allen deinen Computern gleich e
 | im Terminal | `Enter` ausführen bzw. Eingabe senden · `↑` `↓` letzte Befehle · `Strg + C` abbrechen · `Strg + L` leeren · `Bild↑` `Bild↓` blättern · `Esc` zurück |
 
 Im Einstellungsfenster: `Strg/⌘ + 1 … 4` Plugins, Store, Themes, Websuchen · `Strg/⌘ + ,` Einstellungen · `Strg/⌘ + F` Suche
-der Liste · `Strg/⌘ + B` Menü einklappen · `Esc` zurück. Die Version unten links („Version 1.0.0 · release“) öffnet „Über ThixFred“.
+der Liste · `Strg/⌘ + B` Menü einklappen · `Esc` zurück, dann schließen (ohne „Anwendung ins Tray minimieren“ bleibt das
+Fenster). Die Version unten links („Version 1.0.0 · release“) öffnet „Über ThixFred“.
 
 ## Eigene Skripte
 
@@ -90,22 +95,25 @@ Ein Skript im Ordner `scripts` (Einstellungen › Erweitert) – oder über **Pl
 
 **Windows** – `ThixFredSetup.exe` aus dem [Release-Kanal](https://github.com/Real-TTX/ThixFred/releases/tag/release-channel)
 starten. Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixFred` (ohne Administratorrechte), mit Startmenü,
-„Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt).
+„Installierte Apps“, optional Autostart, „Anwendung ins Tray minimieren“, Desktop-Verknüpfung und automatischen Updates
+(vorausgewählt).
 
 **Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `installer.json` und im Update-Manifest unter `installer`):
 
 ```
-ThixFredSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes [--file-types=.a,.b|none|default] [--start]
+ThixFredSetup.exe --quiet --desktop-shortcut=yes --autostart=no --automatic-updates=yes --minimize-to-tray=yes [--file-types=.a,.b|none|default] [--start]
 ThixFred.exe --configure --autostart=yes        # nur anwenden (macOS: nach dem Kopieren des Bundles)
 ThixFred.exe --uninstall --quiet
 ```
 
-Nicht angegebene Optionen: bei der Erstinstallation der Standard, bei einem Update bleibt es, wie es ist. Ein falscher Wert
+Nicht angegebene Optionen: bei der Erstinstallation der Standard (Autostart, automatische Updates und „Anwendung ins Tray
+minimieren“ an, Desktop-Verknüpfung aus), bei einem Update bleibt es, wie es ist. Ein falscher Wert
 bricht mit Exit-Code 2 ab, ohne etwas zu installieren.
 
 **macOS** – `ThixFred-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixFred in „Programme“ ziehen.
-ThixFred lebt in der Menüleiste. Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen.
+ThixFred lebt in der Menüleiste (ins Dock kommt es nur, solange das Einstellungsfenster offen ist; ohne „Anwendung ins Tray
+minimieren“ ist es eine gewöhnliche App im Dock). Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen.
 
 **ThixCloud** – die Cloud der Thix-Apps ist **MatCloud** (eigenes Repository, Docker, Port 4950). Unter Einstellungen › Cloud
 die Adresse eingeben und **„Im Browser anmelden“**: ThixFred zeigt einen Code und öffnet die Seite der Cloud; dort anmelden
