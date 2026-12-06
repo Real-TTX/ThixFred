@@ -1,0 +1,96 @@
+using System.Runtime.InteropServices;
+using System.Runtime.Versioning;
+using Avalonia;
+using ThixFred.Core.Business;
+
+namespace ThixFred;
+
+/// <summary>
+/// "Anwendung ins Tray minimieren" (<see cref="Core.Models.AppSettings.MinimizeToTray"/>, installer.json, Einstellungen › Allgemein). On:
+/// the icon in the tray (macOS: the menu bar), closing the settings window only hides it, a start in the background (autostart, "--tray")
+/// stays in the tray, and on macOS the Dock shows ThixFred only while its settings window is open (the launcher of the shortcut stays out
+/// of the Dock as before). Off: no tray icon, closing the settings window ends ThixFred, every start opens the launcher, and on macOS it is
+/// an ordinary app in the Dock. The shortcut opens and hides the launcher either way.
+/// </summary>
+internal static class TrayBehavior
+{
+    /// <summary>The words of the option – the same in Einstellungen, the setup and ThixLauncher's install dialog.</summary>
+    public const string Title = "Anwendung ins Tray minimieren";
+
+    /// <summary>The setting as it is stored.</summary>
+    public static bool MinimizeToTray => SettingsService.Get().MinimizeToTray;
+
+    /// <summary>What the option does on this system.</summary>
+    public static string Description => OperatingSystem.IsMacOS()
+        ? "Beim Schließen läuft ThixFred in der Menüleiste weiter, ohne Symbol im Dock – aus: Schließen beendet ThixFred"
+        : "Beim Schließen läuft ThixFred im Infobereich der Taskleiste weiter – aus: kein Symbol dort, Schließen beendet ThixFred";
+
+    /// <summary>Shows or hides the tray icon as the setting says (at start and after every change in Einstellungen).</summary>
+    public static void ApplyTrayIcon()
+    {
+        var visible = MinimizeToTray;
+        if (Application.Current is { } application && Avalonia.Controls.TrayIcon.GetIcons(application) is { } icons)
+        {
+            foreach (var icon in icons)
+            {
+                icon.IsVisible = visible;
+            }
+        }
+    }
+
+    /// <summary>macOS: in the Dock while the settings window is shown – or always, when ThixFred does not live in the menu bar.</summary>
+    public static void ApplyDock(bool windowShown)
+    {
+        if (OperatingSystem.IsMacOS())
+        {
+            MacDock.Show(windowShown || !MinimizeToTray);
+        }
+    }
+
+    /// <summary>The Dock icon of this process (NSApplication's activation policy: regular with a Dock icon, accessory without).</summary>
+    [SupportedOSPlatform("macos")]
+    private static class MacDock
+    {
+        private const string ObjC = "/usr/lib/libobjc.A.dylib";
+        private const long Regular = 0;
+        private const long Accessory = 1;
+
+        public static void Show(bool inDock)
+        {
+            try
+            {
+                var application = Send(GetClass("NSApplication"), Selector("sharedApplication"));
+                if (application == IntPtr.Zero)
+                {
+                    return;
+                }
+
+                SendLong(application, Selector("setActivationPolicy:"), inDock ? Regular : Accessory);
+                if (inDock)
+                {
+                    SendBool(application, Selector("activateIgnoringOtherApps:"), true);
+                }
+            }
+            catch (Exception exception) when (exception is DllNotFoundException or EntryPointNotFoundException)
+            {
+                Core.Infrastructure.Log.Warning($"The Dock icon could not be changed: {exception.Message}");
+            }
+        }
+
+        [DllImport(ObjC, EntryPoint = "objc_getClass")]
+        private static extern IntPtr GetClass([MarshalAs(UnmanagedType.LPUTF8Str)] string name);
+
+        [DllImport(ObjC, EntryPoint = "sel_registerName")]
+        private static extern IntPtr Selector([MarshalAs(UnmanagedType.LPUTF8Str)] string name);
+
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")]
+        private static extern IntPtr Send(IntPtr receiver, IntPtr selector);
+
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")]
+        [return: MarshalAs(UnmanagedType.I1)]
+        private static extern bool SendLong(IntPtr receiver, IntPtr selector, long value);
+
+        [DllImport(ObjC, EntryPoint = "objc_msgSend")]
+        private static extern void SendBool(IntPtr receiver, IntPtr selector, [MarshalAs(UnmanagedType.I1)] bool value);
+    }
+}

@@ -22,6 +22,8 @@ namespace ThixFred;
 ///    the launcher at once; the program index comes from its cache and is scanned again in the background.
 ///  - "--autostart" (sign-in) and "--tray" (after an update) start hidden in the tray / menu bar - after an update asked for in the
 ///    settings window (or with it open) that window shows again on its updates tab (UpdateService.TakeShowWindowAfterUpdate).
+///  - "Anwendung ins Tray minimieren" (TrayBehavior): off, there is no tray icon, every start opens the launcher and closing the settings
+///    window ends ThixFred.
 /// </summary>
 public partial class App : Application
 {
@@ -113,21 +115,26 @@ public partial class App : Application
 
         _launcher = CreateLauncher();
         _mainWindow = new MainWindow();
+        _mainWindow.ExitRequested += (_, _) => Dispatcher.UIThread.Post(() => ExitApplication());
         _trayIcon = new TrayIcon(this);
+        // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
+        TrayBehavior.ApplyTrayIcon();
+        SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
         var hotkeyRegistered = RegisterHotkey();
         SyncService.Start();
         _ = Task.Run(StoreService.WarmUpAsync); // the search then knows the keywords of the store ("ip" offers to install it)
 
         // Build the launcher's visuals once, off screen, so the first shortcut opens it as fast as every later one.
         _launcher.Prewarm();
-        var startHidden = args.Contains(TrayArgument) || args.Contains(AutostartService.StartupArgument);
+        var startInBackground = args.Contains(TrayArgument) || args.Contains(AutostartService.StartupArgument);
         // After an update asked for in the settings window (or with it open) that window comes back on its updates tab, even though
-        // the restart says "--tray"; an update in the background stays in the tray.
-        if (startHidden && UpdateService.TakeShowWindowAfterUpdate())
+        // the restart says "--tray"; an update in the background stays in the tray. Without the tray a start in the background would
+        // leave nothing to see: then the launcher shows.
+        if (startInBackground && UpdateService.TakeShowWindowAfterUpdate())
         {
             Dispatcher.UIThread.Post(() => ShowSettings(Pages.SettingsPage.UpdatesTab), DispatcherPriority.Background);
         }
-        else if (!startHidden)
+        else if (!startInBackground || !TrayBehavior.MinimizeToTray)
         {
             Dispatcher.UIThread.Post(() => ShowLauncher(), DispatcherPriority.Background);
         }
