@@ -29,6 +29,10 @@
               <mat:MatSettingRow Title="Bei der Anmeldung starten" Description="ThixFred startet unsichtbar im Infobereich / in der Menüleiste und ist sofort da.">
                 <ToggleSwitch x:Name="AutostartSwitch" OnContent="" OffContent="" AutomationProperties.Name="Bei der Anmeldung starten" />
               </mat:MatSettingRow>
+              <!-- "Anwendung ins Tray minimieren" (TrayBehavior: its description says what it does on this system) -->
+              <mat:MatSettingRow x:Name="TrayRow" Title="Anwendung ins Tray minimieren">
+                <ToggleSwitch x:Name="TraySwitch" OnContent="" OffContent="" AutomationProperties.Name="Anwendung ins Tray minimieren" />
+              </mat:MatSettingRow>
               <mat:MatSettingRow Title="Theme des Launchers" Description="Eigene Themes und weitere aus dem Store unter Themes.">
                 <StackPanel Orientation="Horizontal" Spacing="8">
                   <ComboBox x:Name="LauncherThemeChoice" MinWidth="200" AutomationProperties.Name="Theme des Launchers" />
