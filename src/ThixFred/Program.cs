@@ -37,7 +37,9 @@ internal static class Program
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
             // A launcher lives in the menu bar: no Dock icon, the window comes and goes with the shortcut.
-            .With(new MacOSPlatformOptions { ShowInDock = false })
+            // macOS: DisableDefaultApplicationMenuItems leaves out Avalonia's English items of the menu of the program, MatAppMenu gives it its own in German
+            // (ausblenden, beenden …); not UseMatAppMenu(): Avalonia keeps only the last options of a type
+            .With(new MacOSPlatformOptions { ShowInDock = false, DisableDefaultApplicationMenuItems = true })
             .With(new Win32PlatformOptions { OverlayPopups = true })
             .LogToTrace();
 }

@@ -37,7 +37,8 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 - Store: `node tools/store-build.js <folder>` builds `store/` into `store.json` + packages (deterministic zips, SHA-256).
 - **MatDesktop** (`src/ThixFred/MatDesktop/`) and **the MatCloud contract** (`src/ThixFred.Core/MatCloud/`) are COPIES: never edit
   them here (tests hold them to their `matdesktop.version` / `matcloud.version`). MatDesktop: copy again from MatDesign
-  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
+  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.5.1); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
+  The menu of the program on macOS (MatAppMenu: `DisableDefaultApplicationMenuItems = true` in the `MacOSPlatformOptions` of `Program.BuildAvaloniaApp` – not `UseMatAppMenu()`, which those options would undo – and `MatAppMenu.Install` in `App.Initialize`): „Über ThixFred“ opens the About page, „Einstellungen …“ (⌘,) the settings page of the settings window (`App.RunCommand(AppCommand.About / Settings)`, as the tray does); „ThixFred beenden“ (⌘Q) = `ExitApplication`, the tray's Beenden.
 - ThixFred is `CloudApps.Fred` ("fred") in MatCloud since MatCloud.Contract 1.1.0; an older MatCloud refuses its devices ("unknown app").
 - `THIXFRED_CLOUD_URL` / `_USER` / `_PASSWORD` enable `CloudEndToEndTests` (two computers against a real MatCloud, e.g. the local
   stack, an account with a password).
@@ -106,7 +107,7 @@ src/ThixFred            (Avalonia app)
                         EditLayout (the list page and the create/update page), ActionBar, FormErrors, IconLabel, InfoBar, KeyCaps,
                         HotkeyRecorder
   Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow), ConfirmDialog, ProblemReportDialog
-  MatDesktop/           COPY of MatDesign's desktop toolkit (0.4.0, never edited here)
+  MatDesktop/           COPY of MatDesign's desktop toolkit (0.5.1, never edited here)
 store/                  the store's sources: plugins/<id>/plugin.json + scripts, themes/<id>.json (README there: the format)
 tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
 ```
