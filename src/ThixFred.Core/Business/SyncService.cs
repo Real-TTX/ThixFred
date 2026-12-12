@@ -20,7 +20,7 @@ public enum CloudState
 public sealed record SyncStatus(CloudState State, string Message, DateTimeOffset? LastSync = null);
 
 /// <summary>
-/// The connection to MatCloud – the ThixCloud, the cloud of the Thix apps (sibling repository MatCloud, see
+/// The connection to MatCloud, the cloud of the Thix apps (sibling repository MatCloud, see
 /// <see cref="SyncContract"/>). ThixFred has no module there: it keeps its configuration in the general sync, as app
 /// <see cref="CloudAppId"/> (<see cref="ConfigSync"/>: settings, themes, web searches, scripts, store packages). Signing this
 /// computer in (in the browser with a code, or with user name and password) and out, and one background loop:

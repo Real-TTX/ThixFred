@@ -13,7 +13,7 @@ name: desktop
 #   every build      : workflow artifact "ThixFred-<version>" (all packages + update manifest)
 #   main (push)      : rolling release "release-channel" (OTA feed of release builds) + versioned release "v<version>"
 #   dev  (push)      : rolling pre-release "nightly-channel" (OTA feed of nightly builds)
-# The cloud is MatCloud, the ThixCloud (its own repository); src/ThixFred.Core/MatCloud is the copy of its contract.
+# The cloud is MatCloud (its own repository); src/ThixFred.Core/MatCloud is the copy of its contract.
 # The store of plugins and themes has its own workflow (store.yml).
 
 on:

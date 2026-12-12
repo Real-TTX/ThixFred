@@ -77,7 +77,7 @@ internal static class ThixFredSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Was in der ThixCloud liegt, bleibt dort."),
+                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Was in der MatCloud liegt, bleibt dort."),
             ],
             MatSetupMode.Update =>
             [

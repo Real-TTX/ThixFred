@@ -4,7 +4,7 @@ using ThixFred.Core.Models;
 namespace ThixFred.Tests;
 
 /// <summary>
-/// Two computers against a REAL MatCloud (the ThixCloud), when THIXFRED_CLOUD_URL, THIXFRED_CLOUD_USER and THIXFRED_CLOUD_PASSWORD
+/// Two computers against a REAL MatCloud, when THIXFRED_CLOUD_URL, THIXFRED_CLOUD_USER and THIXFRED_CLOUD_PASSWORD
 /// name one (e.g. the local stack http://localhost:4950 and an account with a password); otherwise the test passes without
 /// doing anything. Laptop saves a theme and a script, Desktop signs in and gets them; Desktop deletes the theme, Laptop loses it.
 /// </summary>

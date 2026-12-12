@@ -5,7 +5,7 @@ using ThixFred.Core.Models;
 
 namespace ThixFred.Tests;
 
-/// <summary>The ThixCloud (MatCloud) connection against a MatCloud in memory: sign-in, the configuration up and down, deletes, 401/403.</summary>
+/// <summary>The MatCloud connection against a MatCloud in memory: sign-in, the configuration up and down, deletes, 401/403.</summary>
 public sealed class SyncTests
 {
     [Fact]
