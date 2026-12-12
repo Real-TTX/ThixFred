@@ -32,7 +32,7 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
   network (`StoreService.ListingsForTests`), no real processes. A new window or page: add it to `Snapshot.cs` and look at the pictures.
 - `ThixFred.exe --self-test <report>` checks the published (trimmed) program; CI runs it after every Windows publish.
 - `THIXFRED_DATA_DIR=<folder>` runs an own instance with its own data (never meets the installed one).
-- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (installed Edge) into `branding/png` and
+- Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into `branding/png` and
   `src/ThixFred/Assets`. Line icons of the UI are MatDesktop's sprite (`<mat:MatIcon Icon="plug"/>`).
 - Store: `node tools/store-build.js <folder>` builds `store/` into `store.json` + packages (deterministic zips, SHA-256).
 - **MatDesktop** (`src/ThixFred/MatDesktop/`) and **the MatCloud contract** (`src/ThixFred.Core/MatCloud/`) are COPIES: never edit

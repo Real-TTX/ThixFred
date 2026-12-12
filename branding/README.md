@@ -17,6 +17,6 @@ Akzentfarbe **#5B33F0** (weißer Text 7:1), Verlauf der Kachel **#9A7DFF → #4B
 cd tools && npm install && node render-icons.js
 ```
 
-Das Skript rendert mit dem installierten Microsoft Edge (headless) und schreibt zusätzlich
+Das Skript rendert mit Playwrights Headless-Shell (nie Edge oder Chrome unter Windows) und schreibt zusätzlich
 `src/ThixFred/Assets/*` (thixfred.ico, Tray-Icons, Logos).
 Die macOS-Varianten `png/thixfred-mac-*.png` halten Apples Rand um die Kachel ein; `scripts/package-macos.sh` baut daraus das `.icns`.
