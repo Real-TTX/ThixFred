@@ -7,7 +7,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 A **launcher for Windows and macOS** (an alternative to Alfred, focused on launching): a global shortcut (default `Alt+Space`,
 on macOS ⌥Space) opens one search field above everything; it starts and closes programs, calculates, runs `>commands` in a
 terminal, opens addresses and web searches, runs system commands – and whatever plugins and the user's scripts do. Themes for
-the launcher, a store of plugins and themes, and the **ThixCloud** (= **MatCloud**, the cloud of all Thix apps, sibling
+the launcher, a store of plugins and themes, and the **MatCloud** (the cloud of all Thix apps, sibling
 repository `../MatCloud`, port 4950; ThixFred uses its *general sync*, app id `fred`) for the configuration. Tray / menu bar,
 autostart, Windows setup, macOS app bundle, OTA updates with optional full auto update.
 **It must be efficient (owner's requirement): the launcher is built once and only shown/hidden, the search runs in memory on

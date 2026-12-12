@@ -105,7 +105,7 @@
           <TabItem x:Name="CloudTabItem" Header="Cloud">
             <StackPanel>
               <TextBlock Theme="{StaticResource MatText.Muted}" Margin="0,0,0,16"
-                         Text="Mit der ThixCloud (MatCloud) ist ThixFred auf allen PCs und Macs gleich eingerichtet: Einstellungen, Themes, Websuchen, deine Skripte und die Plugins aus dem Store. Tastenkürzel und Fenster bleiben je Computer." />
+                         Text="Mit der MatCloud ist ThixFred auf allen PCs und Macs gleich eingerichtet: Einstellungen, Themes, Websuchen, deine Skripte und die Plugins aus dem Store. Tastenkürzel und Fenster bleiben je Computer." />
               <controls:InfoBar x:Name="CloudMessage" />
 
               <!-- Not connected: sign in, in the browser (every account, also MatIdentity) or with user name and password -->

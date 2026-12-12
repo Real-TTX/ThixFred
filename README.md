@@ -4,7 +4,7 @@
 
 **Der Launcher für Windows und macOS** – ein Tastenkürzel, ein Suchfeld, sofort da. Programme starten und beenden, rechnen,
 Befehle im Terminal ausführen, im Web suchen; dazu Themes, Plugins mit eigenem Store, deine eigenen Skripte und auf Wunsch
-die **ThixCloud** (MatCloud), damit ThixFred auf allen deinen Computern gleich eingerichtet ist.
+die **MatCloud**, damit ThixFred auf allen deinen Computern gleich eingerichtet ist.
 
 | Programme | Rechnen | Terminal | Programme beenden |
 |---|---|---|---|
@@ -36,7 +36,7 @@ die **ThixCloud** (MatCloud), damit ThixFred auf allen deinen Computern gleich e
 - **Einstellungsfenster**: Plugins, Store, Themes und Websuchen als große Kacheln (Themes mit einer kleinen Vorschau des
   Launchers) oder als Liste – umschaltbar neben der Suche, die Wahl bleibt je Seite. Die letzte Kachel fügt hinzu: Plugins aus
   dem Store, ein eigenes Skript, ein neues Theme, eine Websuche.
-- **ThixCloud**: Einstellungen, Themes, Websuchen, deine Skripte und die Store-Pakete auf allen PCs und Macs gleich –
+- **MatCloud**: Einstellungen, Themes, Websuchen, deine Skripte und die Store-Pakete auf allen PCs und Macs gleich –
   angemeldet im Browser mit Code (oder Benutzername und Passwort). Tastenkürzel und Fenster bleiben je Computer.
 - **Tray / Menüleiste**, **Autostart**, **Setup** (Windows) bzw. **App-Bundle + DMG** (macOS), **OTA-Updates** mit optionalem
   **Full-Auto-Update**, Richtlinien für Administratoren. Nach „Update installieren“ kommt ThixFred mit dem Einstellungsfenster
@@ -107,7 +107,7 @@ bricht mit Exit-Code 2 ab, ohne etwas zu installieren.
 **macOS** – `ThixFred-macOS-arm64.dmg` (Apple Silicon) bzw. `-x64.dmg` (Intel) öffnen und ThixFred in „Programme“ ziehen.
 ThixFred lebt in der Menüleiste. Die App ist (noch) ad hoc signiert: beim ersten Start Rechtsklick › Öffnen.
 
-**ThixCloud** – die Cloud der Thix-Apps ist **MatCloud** (eigenes Repository, Docker, Port 4950). Unter Einstellungen › Cloud
+**MatCloud** – die Cloud der Thix-Apps (eigenes Repository, Docker, Port 4950). Unter Einstellungen › Cloud
 die Adresse eingeben und **„Im Browser anmelden“**: ThixFred zeigt einen Code und öffnet die Seite der Cloud; dort anmelden
 und bestätigen. Alternativ mit Benutzername und Passwort.
 
@@ -130,7 +130,7 @@ Richtlinien (Wert 1): Windows `HKLM\SOFTWARE\Policies\ThixFred`, macOS Konfigura
 | Richtlinie | Wirkung |
 |---|---|
 | `LockConfiguration` | Einstellungen nur lesbar |
-| `DisableCloud` | keine Verbindung zur ThixCloud |
+| `DisableCloud` | keine Verbindung zur MatCloud |
 | `DisableUpdates` | keine Update-Prüfung, keine Installation |
 | `DisableScripts` | keine Plugins und Skripte (die eingebauten Funktionen bleiben), kein Store |
 | `DisableStore` | kein Store |
@@ -145,7 +145,7 @@ node tools/store-build.js artifacts/store                       # den Store baue
 ```
 
 - `dotnet test` – Suche, Rechner, Plugins, Skripte (die Store-Plugins laufen unter Windows wirklich), Store (Prüfsumme, Pfade),
-  Themes, Websuchen, die ThixCloud gegen eine MatCloud im Speicher und die Oberfläche headless gerendert (Tastatur-Abläufe;
+  Themes, Websuchen, die MatCloud-Anbindung gegen eine MatCloud im Speicher und die Oberfläche headless gerendert (Tastatur-Abläufe;
   mit `THIXFRED_SCREENSHOTS=<ordner>` Screenshots).
 - `THIXFRED_DATA_DIR=<ordner>` startet eine eigene Instanz mit eigenem Datenordner.
 - `ThixFred.exe --self-test <bericht.txt>` prüft das veröffentlichte (getrimmte) Programm; die CI führt das bei jedem Windows-Build aus.
