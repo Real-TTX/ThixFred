@@ -45,6 +45,7 @@ die **MatCloud**, damit ThixFred auf allen deinen Computern gleich eingerichtet 
   ThixFred läuft im Infobereich / in der Menüleiste weiter (macOS: im Dock nur, solange das Einstellungsfenster offen ist).
   Aus: kein Symbol im Tray, Schließen des Einstellungsfensters beendet ThixFred, jeder Start öffnet den Launcher, auf dem Mac
   eine gewöhnliche App im Dock; das Tastenkürzel öffnet den Launcher in beiden Fällen.
+- Tray-Standard (entschieden 13.12.2026): Tray **an**, Autostart **an**; fehlt der Wert in settings.json (bestehende Installation), gilt der Standard. Auf einem Mac ungetestet.
 
 | Plugins | Skript schreiben | Store |
 |---|---|---|
