@@ -96,7 +96,7 @@ src/ThixFred            (Avalonia app)
                         because Windows does not turn a glass window into a plain one cleanly), LauncherView (the themed content,
                         pooled rows, the terminal output – also the preview of the theme editor), IconImages
   TrayBehavior          "Anwendung ins Tray minimieren" (AppSettings.MinimizeToTray): Title / Description (Windows / macOS words, the same
-                        in Einstellungen, the setup and ThixLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
+                        in Einstellungen, the setup and MatLauncher), ApplyTrayIcon (the tray icon only while on; at start and on
                         SettingsService.Changed – the TrayIcon object stays, notifications are MatNotification windows), ApplyDock (macOS:
                         the activation policy – regular while the settings window is shown, accessory when it hides; the launcher stays out
                         of the Dock; off: always in the Dock; Program sets ShowInDock from the setting). Off: no tray icon, the X / Alt+F4 /
