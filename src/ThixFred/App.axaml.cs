@@ -350,10 +350,10 @@ public partial class App : Application
     /// The command line of SETUP-05 with the install options of SETUP-08 (InstallerOptions; a wrong value: exit code 2).
     /// Windows: the published ThixFred.exe is its own setup (InstallService):
     ///  - "--uninstall" (from "Installierte Apps"): the uninstall assistant, or silently with "--quiet".
-    ///  - "--quiet [options]" (ThixLauncher, ThixInstall, an administrator): installs without a window; "--start" starts it in the tray.
+    ///  - "--quiet [options]" (MatLauncher, ThixInstall, an administrator): installs without a window; "--start" starts it in the tray.
     ///  - "--update [options]" (downloaded by the update check): installs itself silently and starts the installed ThixFred in the tray.
     ///  - started anywhere else than the program folder (e.g. from Downloads): the setup assistant.
-    /// Both systems: "--configure [options]" applies the options to the installed ThixFred and ends (macOS: ThixLauncher calls
+    /// Both systems: "--configure [options]" applies the options to the installed ThixFred and ends (macOS: MatLauncher calls
     /// it after it copied the bundle). A development build (not single-file) runs as the application otherwise.
     /// </summary>
     private bool RunSetupIfRequested(string[] args)

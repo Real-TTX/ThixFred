@@ -92,7 +92,7 @@ Ein Skript im Ordner `scripts` (Einstellungen › Erweitert) – oder über **Pl
 starten. Installiert pro Benutzer nach `%LocalAppData%\Programs\ThixFred` (ohne Administratorrechte), mit Startmenü,
 „Installierte Apps“, optional Autostart, Desktop-Verknüpfung und automatischen Updates (vorausgewählt).
 
-**Ohne Fenster** (ThixLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
+**Ohne Fenster** (MatLauncher, ThixInstall, Administratoren) – die Optionen des Setups als Argumente (MatDesign SETUP-05/08;
 was angeboten wird, steht in `installer.json` und im Update-Manifest unter `installer`):
 
 ```
