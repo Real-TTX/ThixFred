@@ -1,7 +1,7 @@
 MatCloud.Contract 1.1.0 – a copy from MatCloud src/MatCloud.Contract (tools/contract-copy.js)
 767f56ff44e80aaba670ae2cc39836761c1b2038f2ad11f7c8a893dd434f8248  Clip/ClearRange.cs
 abf17db93d2cf6a979ca7abc410a696109a35eb49548c7a5b415f0616885e487  Clip/ClipContract.cs
-8ef917eec1fcd46b2abba8ab1435ca73ae50d3899b20cefe6a10a7462be4421f  CloudContract.cs
+6651eb04807c1da7ec0a082c2def8415ff797bae9332ae15967c442013cded50  CloudContract.cs
 8f04c5fcf461b398195211e9c64d7f3b90b51959e6cae11272f1198ee34d74f4  Devices.cs
 b8bbbda4d1d5bcf304d695b1a67f417333fb4f0dfb6d794c97b8e1606747fd54  MatCloudClient.cs
 62ed157418884deb551b1b6bed73e10dda7595ac2683e94a939fa0a6577fce10  Sync.cs

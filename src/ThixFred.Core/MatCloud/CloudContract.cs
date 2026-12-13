@@ -80,7 +80,7 @@ public static class CloudApps
         new(Note, "ThixNote", "Notizen auf allen Geräten"),
         new(Calendar, "ThixCalendar", "Kalender-Einstellungen auf allen Geräten"),
         new(Tunnel, "ThixTunnel", "Verbindungen und Profile auf allen Geräten"),
-        new(Launcher, "ThixLauncher", "Die Thix-Apps und ihre Einstellungen"),
+        new(Launcher, "MatLauncher", "Die Thix-Apps und ihre Einstellungen"),
         new(Fred, "ThixFred", "Der Launcher: Einstellungen, Themes, Websuchen, Skripte und Plugins"),
     ];
 
