@@ -39,6 +39,9 @@ public sealed record AppSettings
     /// <summary>The look of the settings window.</summary>
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 
+    /// <summary>The language of the program: null = the system decides, "de" or "en" (MatDesign docs/LANGUAGES.md; takes effect at the next start).</summary>
+    public string? Language { get; init; }
+
     /// <summary>The theme of the launcher (<see cref="LauncherTheme.Id"/>); "system" follows light and dark of the system.</summary>
     public string LauncherThemeId { get; init; } = LauncherTheme.SystemId;
 

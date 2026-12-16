@@ -24,6 +24,8 @@ internal static class SelfTest
 
     public static async Task<int> RunAsync(string reportPath)
     {
+        // the checks compare German texts (MatDesign docs/LANGUAGES.md)
+        App.ApplyLanguage(MatDesktop.MatLanguage.German);
         var report = new StringBuilder($"ThixFred {AppInfo.Version} self test, data folder {AppPaths.DataDirectory}{Environment.NewLine}");
         var failures = 0;
 

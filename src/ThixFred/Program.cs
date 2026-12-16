@@ -13,6 +13,9 @@ internal static class Program
     [STAThread]
     public static int Main(string[] args)
     {
+        // "Jetzt neu starten" of the setting Language: the new process waits until the old one has ended (MatRestart).
+        args = MatDesktop.MatRestart.WaitForPrevious(args);
+
         // First of all: no error ends ThixFred without a report (and on Windows a message box).
         var isSnapshot = args.Contains(Snapshot.Argument);
         ThixFred.Core.Infrastructure.ProblemReports.Install(showMessageBox: !args.Contains(SelfTest.Argument) && !isSnapshot);

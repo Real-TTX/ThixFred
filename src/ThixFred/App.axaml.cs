@@ -48,8 +48,8 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
-        // ThixFred speaks German, the texts of MatDesktop (title bar, menu, tray, setup) too.
-        MatText.Language = "de";
+        // German or English (the system, or the setting Language): MatDesktop's texts, the windows and the core library follow this one choice.
+        ApplyLanguage(LanguageForTests ?? SettingsService.Get().Language);
         // the icon of every window (MatWindow.DefaultIcon): the main window, the dialogs, the setup
         MatTheme.Install(this, new MatThemeOptions(Accent) { Icon = Ui.AppIcon });
         // the menu of the program on macOS (instead of "About Avalonia"): Über ThixFred = the About page, Einstellungen … = the settings page of the settings window, ThixFred beenden = the tray's Beenden (the window only hides on closing)
@@ -309,6 +309,21 @@ public partial class App : Application
         ThemeChoice.Dark => MatAppearance.Dark,
         _ => MatAppearance.System,
     });
+
+    /// <summary>The language of the tests (GermanTexts): App.Initialize takes it before the setting, so a test app on an English runner speaks German too.</summary>
+    internal static string? LanguageForTests { get; set; }
+
+    /// <summary>The setting Language (null = the system): MatDesktop, the windows and the core library (MatDesign docs/LANGUAGES.md).</summary>
+    public static string ApplyLanguage(string? setting) => MatLanguage.Apply(setting);
+
+    /// <summary>"Jetzt neu starten" of the setting Language: a new process waits for this one, which ends as Beenden does.</summary>
+    public void Restart()
+    {
+        if (MatRestart.Start())
+        {
+            ExitApplication();
+        }
+    }
 
     /// <summary>"Beenden": ends the application.</summary>
     public void ExitApplication()

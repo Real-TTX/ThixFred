@@ -47,13 +47,14 @@
               <mat:MatSettingRow Title="Letzte Suche behalten" Description="Der Launcher öffnet mit dem, was zuletzt drin stand – markiert, Weitertippen ersetzt es.">
                 <ToggleSwitch x:Name="KeepQuerySwitch" OnContent="" OffContent="" AutomationProperties.Name="Letzte Suche behalten" />
               </mat:MatSettingRow>
-              <mat:MatSettingRow Title="Erscheinungsbild dieses Fensters" BorderThickness="0">
+              <mat:MatSettingRow Title="Erscheinungsbild dieses Fensters">
                 <ComboBox x:Name="ThemeChoice" MinWidth="170" AutomationProperties.Name="Erscheinungsbild">
                   <ComboBoxItem Content="Wie das System" />
                   <ComboBoxItem Content="Hell" />
                   <ComboBoxItem Content="Dunkel" />
                 </ComboBox>
               </mat:MatSettingRow>
+              <mat:MatLanguageRow x:Name="LanguageRow" ShowLine="False" />
             </StackPanel>
           </TabItem>
 

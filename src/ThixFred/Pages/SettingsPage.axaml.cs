@@ -60,6 +60,8 @@ public partial class SettingsPage : UserControl
         HideSwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { HideOnDeactivate = HideSwitch.IsChecked == true }));
         KeepQuerySwitch.IsCheckedChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { KeepLastQuery = KeepQuerySwitch.IsChecked == true }));
         ThemeChoice.SelectionChanged += (_, _) => Apply(() => SettingsService.Update(settings => settings with { Theme = (ThemeChoice)Math.Max(0, ThemeChoice.SelectedIndex) }));
+        LanguageRow.LanguageChanged += (_, language) => Apply(() => SettingsService.Update(settings => settings with { Language = language }));
+        LanguageRow.RestartRequested += (_, _) => App.Instance.Restart();
         LauncherThemeChoice.SelectionChanged += (_, _) => Apply(() =>
         {
             if (LauncherThemeChoice.SelectedIndex >= 0 && LauncherThemeChoice.SelectedIndex < _themeIds.Count && _themeIds[LauncherThemeChoice.SelectedIndex] != SettingsService.Get().LauncherThemeId)
@@ -127,6 +129,7 @@ public partial class SettingsPage : UserControl
             HideSwitch.IsChecked = settings.HideOnDeactivate;
             KeepQuerySwitch.IsChecked = settings.KeepLastQuery;
             ThemeChoice.SelectedIndex = (int)settings.Theme;
+            LanguageRow.Show(settings.Language);
 
             var themes = ThemeService.List();
             _themeIds = [LauncherTheme.SystemId, .. themes.Select(theme => theme.Id)];
@@ -145,7 +148,7 @@ public partial class SettingsPage : UserControl
             StoreAppsSwitch.IsChecked = settings.IncludeStoreApps;
             LoadFolders(settings, locked);
             LoadIndex();
-            foreach (var control in new Control[] { HideSwitch, KeepQuerySwitch, ThemeChoice, LauncherThemeChoice, MaxResultsBox, LearnSwitch, ForgetButton, WebFallbackSwitch, DefaultSearchChoice, IntegratedTerminalSwitch, TerminalChoiceBox, StoreAppsSwitch, CheckUpdatesSwitch, AutoInstallSwitch, StoreUrlBox, StoreUrlSaveButton })
+            foreach (var control in new Control[] { HideSwitch, KeepQuerySwitch, ThemeChoice, LanguageRow, LauncherThemeChoice, MaxResultsBox, LearnSwitch, ForgetButton, WebFallbackSwitch, DefaultSearchChoice, IntegratedTerminalSwitch, TerminalChoiceBox, StoreAppsSwitch, CheckUpdatesSwitch, AutoInstallSwitch, StoreUrlBox, StoreUrlSaveButton })
             {
                 control.IsEnabled = !locked;
             }
