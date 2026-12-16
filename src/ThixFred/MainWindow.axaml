@@ -20,11 +20,11 @@
       </mat:MatTitleBar.WordMark>
       <mat:MatTitleBar.Center>
         <StackPanel Orientation="Horizontal" Spacing="10" HorizontalAlignment="Center">
-          <Button x:Name="OpenLauncherButton" Click="OnOpenLauncherClick" VerticalAlignment="Center" ToolTip.Tip="Den Launcher öffnen">
-            <controls:IconLabel Icon="search" Text="Launcher öffnen" />
+          <Button x:Name="OpenLauncherButton" Click="OnOpenLauncherClick" VerticalAlignment="Center" ToolTip.Tip="{mat:T 'Den Launcher öffnen', 'Open the launcher'}">
+            <controls:IconLabel Icon="search" Text="{mat:T 'Launcher öffnen', 'Open launcher'}" />
           </Button>
           <Button x:Name="HotkeyBadge" Theme="{StaticResource MatButton.Link}" Click="OnHotkeyBadgeClick" VerticalAlignment="Center"
-                  ToolTip.Tip="Tastenkürzel ändern" AutomationProperties.Name="Tastenkürzel">
+                  ToolTip.Tip="{mat:T 'Tastenkürzel ändern', 'Change shortcut'}" AutomationProperties.Name="{mat:T Tastenkürzel, Shortcut}">
             <controls:KeyCaps x:Name="HotkeyCaps" Padding="8,3" />
           </Button>
         </StackPanel>

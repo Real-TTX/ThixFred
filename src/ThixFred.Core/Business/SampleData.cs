@@ -9,7 +9,8 @@ namespace ThixFred.Core.Business;
 /// </summary>
 internal static class SampleData
 {
-    public static IReadOnlyList<AppEntry> Apps { get; } =
+    /// <summary>The program index; the names Windows gives in its language (the calculator, the settings pages) follow the language of the program.</summary>
+    public static IReadOnlyList<AppEntry> Apps =>
     [
         App("Visual Studio Code", @"C:\Users\Anna\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Visual Studio Code\Visual Studio Code.lnk", @"C:\Users\Anna\AppData\Local\Programs\Microsoft VS Code\Code.exe", "code"),
         App("Visual Studio 2026", @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Visual Studio 2026.lnk", @"C:\Program Files\Microsoft Visual Studio\18\Community\Common7\IDE\devenv.exe", "devenv"),
@@ -22,9 +23,9 @@ internal static class SampleData
         App("Spotify", @"C:\Users\Anna\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Spotify.lnk", @"C:\Users\Anna\AppData\Roaming\Spotify\Spotify.exe", "spotify"),
         App("Notepad++", @"C:\ProgramData\Microsoft\Windows\Start Menu\Programs\Notepad++.lnk", @"C:\Program Files\Notepad++\notepad++.exe", "notepad++"),
         App("Terminal", @"shell:AppsFolder\Microsoft.WindowsTerminal_8wekyb3d8bbwe!App", "", "wt", AppEntryKind.StoreApp),
-        App("Rechner", @"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "", "calc,calculator", AppEntryKind.StoreApp),
-        App("Bluetooth- und andere Geräte", "ms-settings:bluetooth", "Windows-Einstellungen", "bluetooth", AppEntryKind.SystemSetting),
-        App("Geräte-Manager", "devmgmt.msc", "Windows", "device manager", AppEntryKind.SystemSetting),
+        App(T("Rechner", "Calculator"), @"shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App", "", "calc,calculator", AppEntryKind.StoreApp),
+        App(T("Bluetooth- und andere Geräte", "Bluetooth & devices"), "ms-settings:bluetooth", T("Windows-Einstellungen", "Windows Settings"), "bluetooth", AppEntryKind.SystemSetting),
+        App(T("Geräte-Manager", "Device Manager"), "devmgmt.msc", "Windows", "device manager", AppEntryKind.SystemSetting),
     ];
 
     /// <summary>What the store offers in the pictures.</summary>
@@ -46,9 +47,9 @@ internal static class SampleData
         ScriptService.Save(new UserScript
         {
             Id = "meine-ip",
-            Name = "Meine IP",
+            Name = T("Meine IP", "My IP"),
             Keyword = "myip",
-            Description = "Zeigt die öffentliche IP-Adresse dieses Computers",
+            Description = T("Zeigt die öffentliche IP-Adresse dieses Computers", "Shows the public IP address of this computer"),
             Language = ScriptLanguage.PowerShell,
             Mode = PluginMode.Run,
             Output = ScriptOutput.Launcher,
@@ -57,9 +58,9 @@ internal static class SampleData
         ScriptService.Save(new UserScript
         {
             Id = "projekte",
-            Name = "Projekte",
+            Name = T("Projekte", "Projects"),
             Keyword = "pr",
-            Description = "Öffnet ein Projekt in Visual Studio Code",
+            Description = T("Öffnet ein Projekt in Visual Studio Code", "Opens a project in Visual Studio Code"),
             Language = ScriptLanguage.Python,
             Mode = PluginMode.Filter,
             Body = "import json, os, sys\n\nquery = sys.argv[1] if len(sys.argv) > 1 else \"\"\nroot = os.path.expanduser(\"~/Projekte\")\nitems = [{\"title\": name, \"subtitle\": os.path.join(root, name), \"arg\": os.path.join(root, name), \"action\": \"open\"}\n         for name in sorted(os.listdir(root)) if query.lower() in name.lower()]\nprint(json.dumps({\"items\": items}))\n",

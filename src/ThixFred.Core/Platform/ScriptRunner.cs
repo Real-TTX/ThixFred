@@ -48,7 +48,7 @@ internal static class ScriptRunner
             return fake(scriptPath, argument);
         }
 
-        var interpreter = InterpreterFor(scriptPath) ?? throw new InvalidOperationException($"Für {Path.GetExtension(scriptPath)} ist auf diesem Computer kein Programm installiert.");
+        var interpreter = InterpreterFor(scriptPath) ?? throw new InvalidOperationException(F("Für {0} ist auf diesem Computer kein Programm installiert.", "No program for {0} is installed on this computer.", Path.GetExtension(scriptPath)));
         var extension = Path.GetExtension(scriptPath).ToLowerInvariant();
         var isBatch = extension is ".cmd" or ".bat";
         var startInfo = new ProcessStartInfo(interpreter)
@@ -94,7 +94,7 @@ internal static class ScriptRunner
                 break;
         }
 
-        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException("Das Skript ließ sich nicht starten.");
+        using var process = Process.Start(startInfo) ?? throw new InvalidOperationException(T("Das Skript ließ sich nicht starten.", "The script could not be started."));
         process.StandardInput.Close();
         var output = process.StandardOutput.ReadToEndAsync(CancellationToken.None);
         var error = process.StandardError.ReadToEndAsync(CancellationToken.None);

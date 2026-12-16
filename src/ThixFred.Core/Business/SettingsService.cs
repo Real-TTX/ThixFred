@@ -26,7 +26,7 @@ public static class SettingsService
 
     public static AppSettings SetHotkey(string text)
     {
-        var hotkey = HotkeyService.Parse(text) ?? throw new BusinessException("Dieses Tastenkürzel wird nicht unterstützt.", nameof(AppSettings.Hotkey));
+        var hotkey = HotkeyService.Parse(text) ?? throw new BusinessException(T("Dieses Tastenkürzel wird nicht unterstützt.", "This shortcut is not supported."), nameof(AppSettings.Hotkey));
         HotkeyService.Validate(hotkey);
         return Update(settings => settings with { Hotkey = HotkeyService.Format(hotkey) });
     }
@@ -37,7 +37,7 @@ public static class SettingsService
         var path = folder.Trim();
         if (!Directory.Exists(path))
         {
-            throw new BusinessException("Diesen Ordner gibt es nicht.", nameof(AppSettings.ExtraAppFolders));
+            throw new BusinessException(T("Diesen Ordner gibt es nicht.", "This folder does not exist."), nameof(AppSettings.ExtraAppFolders));
         }
 
         var settings = Update(current => current with
@@ -118,21 +118,21 @@ public static class SettingsService
 
     private static void Validate(AppSettings settings)
     {
-        var hotkey = HotkeyService.Parse(settings.Hotkey) ?? throw new BusinessException("Dieses Tastenkürzel wird nicht unterstützt.", nameof(AppSettings.Hotkey));
+        var hotkey = HotkeyService.Parse(settings.Hotkey) ?? throw new BusinessException(T("Dieses Tastenkürzel wird nicht unterstützt.", "This shortcut is not supported."), nameof(AppSettings.Hotkey));
         HotkeyService.Validate(hotkey);
         if (settings.MaxResults is < 3 or > 20)
         {
-            throw new BusinessException("Es werden 3 bis 20 Ergebnisse gezeigt.", nameof(AppSettings.MaxResults));
+            throw new BusinessException(T("Es werden 3 bis 20 Ergebnisse gezeigt.", "3 to 20 results are shown."), nameof(AppSettings.MaxResults));
         }
 
         if (settings.StoreUrl.Length > 0 && (!Uri.TryCreate(settings.StoreUrl, UriKind.Absolute, out var store) || store.Scheme != "https"))
         {
-            throw new BusinessException("Die Adresse des Stores beginnt mit https://.", nameof(AppSettings.StoreUrl));
+            throw new BusinessException(T("Die Adresse des Stores beginnt mit https://.", "The address of the store starts with https://."), nameof(AppSettings.StoreUrl));
         }
 
         if (!Enum.IsDefined(settings.Terminal) || !Enum.IsDefined(settings.Theme))
         {
-            throw new BusinessException("Diese Auswahl gibt es nicht.");
+            throw new BusinessException(T("Diese Auswahl gibt es nicht.", "This choice does not exist."));
         }
     }
 }

@@ -41,7 +41,7 @@ internal static class Ui
     public static Window? WindowOf(Control control) => TopLevel.GetTopLevel(control) as Window;
 
     /// <summary>Ctrl on Windows, Cmd on macOS: the modifier of the app's own shortcuts.</summary>
-    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new("Strg", Avalonia.Input.KeyModifiers.Control);
+    public static KeyModifiersName CommandKey => OperatingSystem.IsMacOS() ? new("⌘", Avalonia.Input.KeyModifiers.Meta) : new(T("Strg", "Ctrl"), Avalonia.Input.KeyModifiers.Control);
 
 
     /// <summary>Tests see what would be opened instead of starting the browser.</summary>
@@ -78,15 +78,15 @@ internal static class Ui
         var today = AppClock.Today;
         if (local.Date == today)
         {
-            return local.ToString("HH:mm");
+            return local.ToString("t", MatLanguage.Culture);
         }
 
         if (local.Date == today.AddDays(-1))
         {
-            return $"Gestern, {local:HH:mm}";
+            return F("Gestern, {0:t}", "Yesterday, {0:t}", local);
         }
 
-        return local.Year == today.Year ? local.ToString("dd.MM., HH:mm") : local.ToString("dd.MM.yyyy");
+        return local.Year == today.Year ? F("{0:dd.MM.}, {0:t}", "{0:MMM d}, {0:t}", local) : local.ToString("d", MatLanguage.Culture);
     }
 
     /// <summary>"Heute, 13:47" or "12.11.2026, 13:47".</summary>
@@ -95,10 +95,10 @@ internal static class Ui
         var local = value.ToLocalTime();
         if (local.Date == AppClock.Today)
         {
-            return $"Heute, {local:HH:mm}";
+            return F("Heute, {0:t}", "Today, {0:t}", local);
         }
 
-        return local.Date == AppClock.Today.AddDays(-1) ? $"Gestern, {local:HH:mm}" : local.ToString("dd.MM.yyyy, HH:mm");
+        return local.Date == AppClock.Today.AddDays(-1) ? F("Gestern, {0:t}", "Yesterday, {0:t}", local) : string.Format(MatLanguage.Culture, "{0:d}, {0:t}", local);
     }
 
     public static string FormatBytes(long bytes) => bytes switch

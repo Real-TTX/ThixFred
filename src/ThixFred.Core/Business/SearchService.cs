@@ -13,29 +13,33 @@ namespace ThixFred.Core.Business;
 /// </summary>
 public static partial class SearchService
 {
-    /// <summary>The words of the system commands (German and English).</summary>
-    private static readonly (SystemCommand Command, string Name, string Keywords, string Icon, string? Confirmation)[] SystemCommands =
+    /// <summary>
+    /// The system commands: the name is shown in the program's language, the keywords (what a person types) hold both languages, the
+    /// names of both included, so "herunterfahren" and "shut down" find the command whatever the program speaks.
+    /// </summary>
+    private static (SystemCommand Command, string Name, string Keywords, string Icon, string? Confirmation)[] SystemCommands =>
     [
-        (SystemCommand.Lock, "Bildschirm sperren", "sperren,lock", "lock", null),
-        (SystemCommand.Sleep, "Energie sparen", "ruhezustand,standby,sleep", "moon", null),
-        (SystemCommand.SignOut, "Abmelden", "abmelden,log out,logout,sign out", "logout", "Wirklich abmelden? Nicht gespeicherte Arbeit geht verloren."),
-        (SystemCommand.Restart, "Neu starten", "neustart,restart,reboot", "refresh", "Wirklich neu starten? Nicht gespeicherte Arbeit geht verloren."),
-        (SystemCommand.ShutDown, "Herunterfahren", "ausschalten,shutdown,shut down,power off", "power", "Wirklich herunterfahren? Nicht gespeicherte Arbeit geht verloren."),
-        (SystemCommand.EmptyTrash, OperatingSystem.IsMacOS() ? "Papierkorb entleeren" : "Papierkorb leeren", "papierkorb,trash,recycle bin", "trash", "Den Papierkorb endgültig leeren?"),
+        (SystemCommand.Lock, T("Bildschirm sperren", "Lock screen"), "sperren,lock,bildschirm sperren,lock screen", "lock", null),
+        (SystemCommand.Sleep, T("Energie sparen", "Sleep"), "ruhezustand,standby,sleep,energie sparen", "moon", null),
+        (SystemCommand.SignOut, T("Abmelden", "Sign out"), "abmelden,log out,logout,sign out", "logout", T("Wirklich abmelden? Nicht gespeicherte Arbeit geht verloren.", "Sign out now? Unsaved work will be lost.")),
+        (SystemCommand.Restart, T("Neu starten", "Restart"), "neustart,restart,reboot,neu starten", "refresh", T("Wirklich neu starten? Nicht gespeicherte Arbeit geht verloren.", "Restart now? Unsaved work will be lost.")),
+        (SystemCommand.ShutDown, T("Herunterfahren", "Shut down"), "ausschalten,shutdown,shut down,power off,herunterfahren", "power", T("Wirklich herunterfahren? Nicht gespeicherte Arbeit geht verloren.", "Shut down now? Unsaved work will be lost.")),
+        (SystemCommand.EmptyTrash, OperatingSystem.IsMacOS() ? T("Papierkorb entleeren", "Empty Trash") : T("Papierkorb leeren", "Empty Recycle Bin"),
+            "papierkorb,trash,recycle bin,papierkorb leeren,papierkorb entleeren,empty trash,empty recycle bin", "trash", T("Den Papierkorb endgültig leeren?", "Empty the trash for good?")),
     ];
 
-    /// <summary>The commands of ThixFred (all start with "ThixFred" too).</summary>
-    private static readonly (AppCommand Command, string Name, string Keywords, string Icon)[] AppCommands =
+    /// <summary>The commands of ThixFred (all start with "ThixFred" too); the keywords hold both languages, as for the system commands.</summary>
+    private static (AppCommand Command, string Name, string Keywords, string Icon)[] AppCommands =>
     [
-        (AppCommand.Settings, "ThixFred: Einstellungen", "einstellungen,settings,preferences,optionen", "settings"),
-        (AppCommand.Plugins, "ThixFred: Plugins und Skripte", "plugins,skripte,scripts,erweiterungen", "plug"),
+        (AppCommand.Settings, T("ThixFred: Einstellungen", "ThixFred: Settings"), "einstellungen,settings,preferences,optionen", "settings"),
+        (AppCommand.Plugins, T("ThixFred: Plugins und Skripte", "ThixFred: Plugins and scripts"), "plugins,skripte,scripts,erweiterungen,extensions", "plug"),
         (AppCommand.Store, "ThixFred: Store", "store,plugin store,themes laden", "store"),
-        (AppCommand.Themes, "ThixFred: Themes", "themes,aussehen,design,farben", "palette"),
-        (AppCommand.WebSearches, "ThixFred: Websuchen", "websuchen,web searches,suchmaschinen", "globe"),
-        (AppCommand.About, "Über ThixFred", "über,about,version", "info"),
-        (AppCommand.Reindex, "ThixFred: Programme neu einlesen", "neu einlesen,reindex,index,rescan", "refresh"),
-        (AppCommand.CheckForUpdates, "ThixFred: Nach Updates suchen", "updates,aktualisieren", "download"),
-        (AppCommand.Quit, "ThixFred beenden", "beenden,quit,exit", "x-circle"),
+        (AppCommand.Themes, "ThixFred: Themes", "themes,aussehen,design,farben,colors", "palette"),
+        (AppCommand.WebSearches, T("ThixFred: Websuchen", "ThixFred: Web searches"), "websuchen,web searches,suchmaschinen,search engines", "globe"),
+        (AppCommand.About, T("Über ThixFred", "About ThixFred"), "über,about,version", "info"),
+        (AppCommand.Reindex, T("ThixFred: Programme neu einlesen", "ThixFred: Rescan programs"), "neu einlesen,programme neu einlesen,reindex,index,rescan", "refresh"),
+        (AppCommand.CheckForUpdates, T("ThixFred: Nach Updates suchen", "ThixFred: Check for updates"), "updates,aktualisieren,nach updates suchen,check for updates", "download"),
+        (AppCommand.Quit, T("ThixFred beenden", "Quit ThixFred"), "beenden,quit,exit", "x-circle"),
     ];
 
     private static readonly HashSet<string> FileExtensions =
@@ -105,12 +109,12 @@ public static partial class SearchService
                 results.Add(new SearchResult
                 {
                     Id = $"url:{address}",
-                    Title = $"{text} öffnen",
+                    Title = F("{0} öffnen", "Open {0}", text),
                     Subtitle = address,
                     Kind = ResultKind.Url,
                     Icon = ResultIcon.Of(address.StartsWith("http", StringComparison.Ordinal) ? "link" : "folder-open"),
-                    Action = new LaunchAction("Öffnen", LaunchActionKind.Open, address),
-                    AlternateAction = address.StartsWith("http", StringComparison.Ordinal) ? new LaunchAction("Adresse kopieren", LaunchActionKind.Copy, address) : new LaunchAction("Im Ordner zeigen", LaunchActionKind.Reveal, address),
+                    Action = new LaunchAction(T("Öffnen", "Open"), LaunchActionKind.Open, address),
+                    AlternateAction = address.StartsWith("http", StringComparison.Ordinal) ? new LaunchAction(T("Adresse kopieren", "Copy address"), LaunchActionKind.Copy, address) : new LaunchAction(T("Im Ordner zeigen", "Show in folder"), LaunchActionKind.Reveal, address),
                     Score = 950,
                 });
             }
@@ -152,12 +156,12 @@ public static partial class SearchService
                 {
                     Id = $"plugin:{plugin.Id}",
                     Title = plugin.Name,
-                    Subtitle = plugin.Description.Length > 0 ? $"{plugin.Keyword} · {plugin.Description}" : $"Schlüsselwort: {plugin.Keyword}",
+                    Subtitle = plugin.Description.Length > 0 ? $"{plugin.Keyword} · {plugin.Description}" : F("Schlüsselwort: {0}", "Keyword: {0}", plugin.Keyword),
                     Kind = ResultKind.Plugin,
                     Icon = ResultIcon.Of(plugin.Icon),
                     Action = plugin.Mode == PluginMode.Run
-                        ? new LaunchAction("Ausführen", LaunchActionKind.Script, plugin.Id, "")
-                        : new LaunchAction("Weiter", LaunchActionKind.SetQuery, plugin.Keyword + " "),
+                        ? new LaunchAction(T("Ausführen", "Run"), LaunchActionKind.Script, plugin.Id, "")
+                        : new LaunchAction(T("Weiter", "Continue"), LaunchActionKind.SetQuery, plugin.Keyword + " "),
                     Autocomplete = plugin.Keyword + " ",
                     Score = score * 6.5,
                 });
@@ -283,10 +287,10 @@ public static partial class SearchService
                 {
                     Id = $"plugin:{match.Plugin.Id}",
                     Title = match.Argument.Length > 0 ? $"{match.Plugin.Name}: {match.Argument}" : match.Plugin.Name,
-                    Subtitle = match.Plugin.Description.Length > 0 ? match.Plugin.Description : "Enter führt das Skript aus",
+                    Subtitle = match.Plugin.Description.Length > 0 ? match.Plugin.Description : T("Enter führt das Skript aus", "Enter runs the script"),
                     Kind = ResultKind.Plugin,
                     Icon = ResultIcon.Of(match.Plugin.Icon),
-                    Action = new LaunchAction("Ausführen", LaunchActionKind.Script, match.Plugin.Id, match.Argument),
+                    Action = new LaunchAction(T("Ausführen", "Run"), LaunchActionKind.Script, match.Plugin.Id, match.Argument),
                     Score = 1000,
                 },
             ];
@@ -315,11 +319,11 @@ public static partial class SearchService
 
         // integrated: Enter runs it in the launcher, Umschalt+Enter in the terminal window; else Enter there, Umschalt+Enter elevated
         LaunchAction Run(string text) => settings.IntegratedTerminal
-            ? new LaunchAction("Ausführen", LaunchActionKind.IntegratedTerminal, text)
-            : new LaunchAction("Im Terminal ausführen", LaunchActionKind.Terminal, text);
+            ? new LaunchAction(T("Ausführen", "Run"), LaunchActionKind.IntegratedTerminal, text)
+            : new LaunchAction(T("Im Terminal ausführen", "Run in terminal"), LaunchActionKind.Terminal, text);
         LaunchAction? Second(string text) => settings.IntegratedTerminal
-            ? new LaunchAction("Im Terminal öffnen", LaunchActionKind.Terminal, text)
-            : OperatingSystem.IsWindows() ? new LaunchAction("Als Administrator ausführen", LaunchActionKind.Terminal, text, "admin") : null;
+            ? new LaunchAction(T("Im Terminal öffnen", "Open in terminal"), LaunchActionKind.Terminal, text)
+            : OperatingSystem.IsWindows() ? new LaunchAction(T("Als Administrator ausführen", "Run as administrator"), LaunchActionKind.Terminal, text, "admin") : null;
 
         if (command.Length == 0)
         {
@@ -327,7 +331,7 @@ public static partial class SearchService
             {
                 Id = $"terminal:{previous}",
                 Title = previous,
-                Subtitle = "Zuletzt ausgeführt · Enter führt erneut aus · Tab übernimmt",
+                Subtitle = T("Zuletzt ausgeführt · Enter führt erneut aus · Tab übernimmt", "Run last · Enter runs it again · Tab takes it"),
                 Kind = ResultKind.Terminal,
                 Icon = ResultIcon.Of("terminal"),
                 Action = Run(previous),
@@ -345,11 +349,11 @@ public static partial class SearchService
                 new SearchResult
                 {
                     Id = "terminal:",
-                    Title = "Befehl im Terminal ausführen",
-                    Subtitle = "Tippe den Befehl nach „>“, z. B. >ping heise.de",
+                    Title = T("Befehl im Terminal ausführen", "Run a command in the terminal"),
+                    Subtitle = T("Tippe den Befehl nach „>“, z. B. >ping heise.de", "Type the command after “>”, e.g. >ping heise.de"),
                     Kind = ResultKind.Terminal,
                     Icon = ResultIcon.Of("terminal"),
-                    Action = new LaunchAction("Weiter", LaunchActionKind.SetQuery, ">"),
+                    Action = new LaunchAction(T("Weiter", "Continue"), LaunchActionKind.SetQuery, ">"),
                     Score = 900,
                 },
             ];
@@ -362,8 +366,8 @@ public static partial class SearchService
                 Id = $"terminal:{command}",
                 Title = command,
                 Subtitle = settings.IntegratedTerminal
-                    ? "Hier im Launcher ausführen · Umschalt+Enter im Terminal-Fenster"
-                    : $"Im Terminal ausführen ({terminal})" + (OperatingSystem.IsWindows() ? " · Umschalt+Enter als Administrator" : ""),
+                    ? T("Hier im Launcher ausführen · Umschalt+Enter im Terminal-Fenster", "Run here in the launcher · Shift+Enter in the terminal window")
+                    : F("Im Terminal ausführen ({0})", "Run in terminal ({0})", terminal) + (OperatingSystem.IsWindows() ? T(" · Umschalt+Enter als Administrator", " · Shift+Enter as administrator") : ""),
                 Kind = ResultKind.Terminal,
                 Icon = ResultIcon.Of("terminal"),
                 Action = Run(command),
@@ -389,14 +393,14 @@ public static partial class SearchService
             results.Add(new SearchResult
             {
                 Id = $"running:{app.ProcessId}",
-                Title = $"{app.Name} schließen",
-                Subtitle = app.WindowTitle != app.Name ? $"{app.WindowTitle} · Umschalt+Enter beendet sofort" : "Umschalt+Enter beendet sofort",
+                Title = F("{0} schließen", "Close {0}", app.Name),
+                Subtitle = app.WindowTitle != app.Name ? F("{0} · Umschalt+Enter beendet sofort", "{0} · Shift+Enter quits at once", app.WindowTitle) : T("Umschalt+Enter beendet sofort", "Shift+Enter quits at once"),
                 Kind = ResultKind.RunningApplication,
                 Icon = new ResultIcon("x-circle", app.ExecutablePath),
-                Action = new LaunchAction("Schließen", LaunchActionKind.CloseProcess, app.ProcessId.ToString()),
-                AlternateAction = new LaunchAction("Sofort beenden", LaunchActionKind.KillProcess, app.ProcessId.ToString())
+                Action = new LaunchAction(T("Schließen", "Close"), LaunchActionKind.CloseProcess, app.ProcessId.ToString()),
+                AlternateAction = new LaunchAction(T("Sofort beenden", "Quit at once"), LaunchActionKind.KillProcess, app.ProcessId.ToString())
                 {
-                    Confirmation = $"{app.Name} sofort beenden? Nicht gespeicherte Arbeit geht verloren.",
+                    Confirmation = F("{0} sofort beenden? Nicht gespeicherte Arbeit geht verloren.", "Quit {0} at once? Unsaved work will be lost.", app.Name),
                 },
                 Score = score * 10,
             });
@@ -407,11 +411,11 @@ public static partial class SearchService
             results.Add(new SearchResult
             {
                 Id = "running:none",
-                Title = filter.Length == 0 ? "Kein Programm mit Fenster läuft" : $"Kein laufendes Programm passt zu „{filter}“",
-                Subtitle = "Programme beenden",
+                Title = filter.Length == 0 ? T("Kein Programm mit Fenster läuft", "No program with a window is running") : F("Kein laufendes Programm passt zu „{0}“", "No running program matches “{0}”", filter),
+                Subtitle = T("Programme beenden", "Quit programs"),
                 Kind = ResultKind.RunningApplication,
                 Icon = ResultIcon.Of("x-circle"),
-                Action = new LaunchAction("Weiter", LaunchActionKind.SetQuery, PluginService.KeywordOf(PluginService.RunningId) + " "),
+                Action = new LaunchAction(T("Weiter", "Continue"), LaunchActionKind.SetQuery, PluginService.KeywordOf(PluginService.RunningId) + " "),
             });
         }
 
@@ -425,12 +429,12 @@ public static partial class SearchService
         {
             if (id.StartsWith("app:", StringComparison.Ordinal) && AppIndex.FindById(id) is { } entry && PluginService.IsEnabled(PluginService.AppsId))
             {
-                results.Add(AppResult(entry, 100 - results.Count) with { Subtitle = "Zuletzt verwendet · " + Location(entry) });
+                results.Add(AppResult(entry, 100 - results.Count) with { Subtitle = T("Zuletzt verwendet · ", "Recently used · ") + Location(entry) });
             }
             else if (id.StartsWith("command:", StringComparison.Ordinal) && Enum.TryParse<AppCommand>(id["command:".Length..], out var command) &&
                      AppCommands.FirstOrDefault(entry => entry.Command == command) is { Name.Length: > 0 } appCommand)
             {
-                results.Add(AppCommandResult(appCommand, 100 - results.Count) with { Subtitle = "Zuletzt verwendet" });
+                results.Add(AppCommandResult(appCommand, 100 - results.Count) with { Subtitle = T("Zuletzt verwendet", "Recently used") });
             }
 
             if (results.Count >= max)
@@ -447,10 +451,10 @@ public static partial class SearchService
     {
         Id = $"plugin:{plugin.Id}",
         Title = plugin.Name,
-        Subtitle = isAsking ? "Wird abgefragt …" : "Keine Ergebnisse",
+        Subtitle = isAsking ? T("Wird abgefragt …", "Asking …") : T("Keine Ergebnisse", "No results"),
         Kind = ResultKind.Plugin,
         Icon = ResultIcon.Of(plugin.Icon),
-        Action = new LaunchAction("Erneut abfragen", LaunchActionKind.SetQuery, query),
+        Action = new LaunchAction(T("Erneut abfragen", "Ask again"), LaunchActionKind.SetQuery, query),
         Score = 1000,
     };
 
@@ -464,11 +468,11 @@ public static partial class SearchService
         return item is null ? null : new SearchResult
         {
             Id = $"store:{item.Id}",
-            Title = $"{item.Name} aus dem Store installieren",
-            Subtitle = item.Description.Length > 0 ? $"Plugin „{item.Keyword}“ · {item.Description}" : $"Plugin mit dem Schlüsselwort „{item.Keyword}“",
+            Title = F("{0} aus dem Store installieren", "Install {0} from the store", item.Name),
+            Subtitle = item.Description.Length > 0 ? F("Plugin „{0}“ · {1}", "Plugin “{0}” · {1}", item.Keyword, item.Description) : F("Plugin mit dem Schlüsselwort „{0}“", "Plugin with the keyword “{0}”", item.Keyword),
             Kind = ResultKind.Plugin,
             Icon = ResultIcon.Of("download"),
-            Action = new LaunchAction("Installieren", LaunchActionKind.StoreInstall, item.Id, text),
+            Action = new LaunchAction(T("Installieren", "Install"), LaunchActionKind.StoreInstall, item.Id, text),
             Score = 950,
         };
     }
@@ -493,11 +497,11 @@ public static partial class SearchService
         {
             Id = "calc",
             Title = $"= {formatted}",
-            Subtitle = (bases is null ? "" : bases + " · ") + "Enter kopiert das Ergebnis",
+            Subtitle = (bases is null ? "" : bases + " · ") + T("Enter kopiert das Ergebnis", "Enter copies the result"),
             Kind = ResultKind.Calculation,
             Icon = ResultIcon.Of("grid"),
-            Action = new LaunchAction("Ergebnis kopieren", LaunchActionKind.Copy, formatted),
-            AlternateAction = new LaunchAction("Rechnung kopieren", LaunchActionKind.Copy, $"{text.TrimStart('=').Trim()} = {formatted}"),
+            Action = new LaunchAction(T("Ergebnis kopieren", "Copy result"), LaunchActionKind.Copy, formatted),
+            AlternateAction = new LaunchAction(T("Rechnung kopieren", "Copy calculation"), LaunchActionKind.Copy, $"{text.TrimStart('=').Trim()} = {formatted}"),
             Autocomplete = "=" + formatted,
             Score = 2000,
         };
@@ -512,8 +516,8 @@ public static partial class SearchService
             _ => entry.Path,
         };
         var alternate = OperatingSystem.IsWindows() && entry.Kind is AppEntryKind.Shortcut or AppEntryKind.Program
-            ? new LaunchAction("Als Administrator öffnen", LaunchActionKind.OpenAsAdministrator, entry.Path)
-            : revealTarget is not null ? new LaunchAction(OperatingSystem.IsMacOS() ? "Im Finder zeigen" : "Im Ordner zeigen", LaunchActionKind.Reveal, revealTarget) : null;
+            ? new LaunchAction(T("Als Administrator öffnen", "Open as administrator"), LaunchActionKind.OpenAsAdministrator, entry.Path)
+            : revealTarget is not null ? new LaunchAction(OperatingSystem.IsMacOS() ? T("Im Finder zeigen", "Show in Finder") : T("Im Ordner zeigen", "Show in folder"), LaunchActionKind.Reveal, revealTarget) : null;
         return new SearchResult
         {
             Id = entry.ResultId,
@@ -521,7 +525,7 @@ public static partial class SearchService
             Subtitle = Location(entry),
             Kind = entry.Kind == AppEntryKind.SystemSetting ? ResultKind.System : ResultKind.Application,
             Icon = new ResultIcon(entry.Kind == AppEntryKind.SystemSetting ? "settings" : "apps", entry.Kind == AppEntryKind.SystemSetting && entry.Path.Contains(':') ? null : entry.Path),
-            Action = new LaunchAction("Öffnen", LaunchActionKind.Open, entry.Path),
+            Action = new LaunchAction(T("Öffnen", "Open"), LaunchActionKind.Open, entry.Path),
             AlternateAction = alternate,
             Score = score,
         };
@@ -529,7 +533,7 @@ public static partial class SearchService
 
     private static string Location(AppEntry entry) => entry.Kind switch
     {
-        AppEntryKind.StoreApp => "Microsoft Store-App",
+        AppEntryKind.StoreApp => T("Microsoft Store-App", "Microsoft Store app"),
         AppEntryKind.SystemSetting => entry.Target,
         AppEntryKind.MacApp => Path.GetDirectoryName(entry.Path) ?? "",
         _ => entry.Target.Length > 0 ? entry.Target : entry.Path,
@@ -563,12 +567,12 @@ public static partial class SearchService
         return new SearchResult
         {
             Id = $"web:{search.Id}",
-            Title = $"„{terms.Trim()}“ mit {search.Name} suchen",
+            Title = F("„{0}“ mit {1} suchen", "Search {1} for “{0}”", terms.Trim(), search.Name),
             Subtitle = url,
             Kind = ResultKind.WebSearch,
             Icon = ResultIcon.Of("search"),
-            Action = new LaunchAction("Suchen", LaunchActionKind.Open, url),
-            AlternateAction = new LaunchAction("Adresse kopieren", LaunchActionKind.Copy, url),
+            Action = new LaunchAction(T("Suchen", "Search"), LaunchActionKind.Open, url),
+            AlternateAction = new LaunchAction(T("Adresse kopieren", "Copy address"), LaunchActionKind.Copy, url),
             Score = score,
         };
     }
@@ -576,11 +580,11 @@ public static partial class SearchService
     private static SearchResult WebSearchHint(WebSearch search, double score) => new()
     {
         Id = $"websearch:{search.Id}",
-        Title = $"Mit {search.Name} suchen",
-        Subtitle = $"{search.Keyword} <Suchbegriff>",
+        Title = F("Mit {0} suchen", "Search with {0}", search.Name),
+        Subtitle = F("{0} <Suchbegriff>", "{0} <search term>", search.Keyword),
         Kind = ResultKind.WebSearch,
         Icon = ResultIcon.Of("search"),
-        Action = new LaunchAction("Weiter", LaunchActionKind.SetQuery, search.Keyword + " "),
+        Action = new LaunchAction(T("Weiter", "Continue"), LaunchActionKind.SetQuery, search.Keyword + " "),
         Autocomplete = search.Keyword + " ",
         Score = score,
     };

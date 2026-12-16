@@ -172,7 +172,7 @@ internal static partial class Shell
                 var result = SHEmptyRecycleBinW(IntPtr.Zero, null, 0x1 | 0x2 | 0x4);
                 if (result < 0 && result != unchecked((int)0x8000FFFF))
                 {
-                    throw new InvalidOperationException($"Der Papierkorb ließ sich nicht leeren (0x{result:X8}).");
+                    throw new InvalidOperationException(F("Der Papierkorb ließ sich nicht leeren (0x{0:X8}).", "The trash could not be emptied (0x{0:X8}).", result));
                 }
 
                 break;

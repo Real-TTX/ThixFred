@@ -4,8 +4,8 @@ namespace ThixFred.Core.Platform;
 
 /// <summary>
 /// The programs of macOS: the .app bundles of the Applications folders (two levels deep: "Microsoft Office/…" and
-/// "Utilities/…") and of extra folders. The bundle's folder name is its name; the system apps also have their German names
-/// as keywords ("Rechner" finds Calculator.app).
+/// "Utilities/…") and of extra folders. The bundle's folder name is its name; a system app is shown by its German name when the
+/// program speaks German (as macOS shows it there) and keeps the other name as a keyword ("Rechner" finds Calculator.app, and back).
 /// </summary>
 internal static class MacApps
 {
@@ -106,13 +106,14 @@ internal static class MacApps
     {
         var name = Path.GetFileNameWithoutExtension(bundle);
         var german = GermanNames.GetValueOrDefault(name);
+        var shownGerman = german is not null && IsGerman;
         return new AppEntry
         {
-            Name = german ?? name,
+            Name = shownGerman ? german! : name,
             Path = bundle,
             Kind = AppEntryKind.MacApp,
             Target = bundle,
-            Keywords = german is null ? "" : name,
+            Keywords = german is null ? "" : shownGerman ? name : german,
         };
     }
 }

@@ -137,7 +137,7 @@ public sealed class EntityList : StackPanel
         _list.ItemsSource = _items;
         _empty.IsVisible = rows.Count == 0;
         _list.IsVisible = _items.Count > 0;
-        _count.Text = rows.Count == total ? $"{total} {(total == 1 ? "Eintrag" : "Einträge")}" : $"{rows.Count} von {total} Einträgen";
+        _count.Text = rows.Count == total ? (total == 1 ? T("1 Eintrag", "1 entry") : F("{0} Einträge", "{0} entries", total)) : F("{0} von {1} Einträgen", "{0} of {1} entries", rows.Count, total);
         if (selected is not null && rows.FirstOrDefault(row => row.Id == selected) is { } again)
         {
             _list.SelectedIndex = rows.ToList().IndexOf(again);
@@ -237,8 +237,8 @@ public sealed class EntityList : StackPanel
         }
 
         var open = new Button { Content = new MatIcon { Icon = "chevron-right", Size = 16 }, Margin = new Thickness(8, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center }.Themed("MatButton.Icon");
-        AutomationProperties.SetName(open, $"{row.Title} öffnen");
-        ToolTip.SetTip(open, "Öffnen");
+        AutomationProperties.SetName(open, F("{0} öffnen", "Open {0}", row.Title));
+        ToolTip.SetTip(open, T("Öffnen", "Open"));
         open.Click += (_, _) => Opened?.Invoke(this, row.Id);
         Grid.SetColumn(open, 3);
         grid.Children.Add(open);
@@ -313,7 +313,7 @@ public sealed class EntityList : StackPanel
             }
         };
         AutomationProperties.SetName(tile, row.Title);
-        ToolTip.SetTip(band, "Öffnen");
+        ToolTip.SetTip(band, T("Öffnen", "Open"));
         return tile;
     }
 

@@ -36,16 +36,16 @@ public static class PluginService
     /// <summary>Raised when the list changed (a plugin added, removed, switched, a keyword changed).</summary>
     public static event EventHandler? Changed;
 
-    /// <summary>What ThixFred brings itself (id, name, description, keyword, icon).</summary>
-    public static IReadOnlyList<PluginInfo> BuiltIn { get; } =
+    /// <summary>What ThixFred brings itself (id, name, description, keyword, icon), in the language of the program.</summary>
+    public static IReadOnlyList<PluginInfo> BuiltIn =>
     [
-        Builtin(AppsId, "Programme", "Programme starten: Startmenü, Desktop und Store-Apps (Windows), Programme-Ordner (macOS).", "", "apps"),
-        Builtin(CalculatorId, "Rechner", "Rechnet, was du tippst: 3,5 * (2 + 1)^2, sqrt(2), 200 + 15 %, 0xff. Enter kopiert das Ergebnis.", "", "grid"),
-        Builtin(TerminalId, "Terminal", "Führt einen Befehl aus: >ping heise.de läuft im Launcher, Umschalt+Enter im Terminal-Fenster.", ">", "terminal"),
-        Builtin(RunningId, "Programme beenden", "Laufende Programme schließen: kill word. Umschalt+Enter beendet sofort.", "kill", "x-circle"),
-        Builtin(SystemId, "System", "Sperren, Energie sparen, Abmelden, Neu starten, Herunterfahren, Papierkorb leeren.", "", "power"),
-        Builtin(WebId, "Web", "Adressen öffnen (heise.de) und Websuchen mit Schlüsselwort (g, wiki, yt …).", "", "globe"),
-        Builtin(ThixFredId, "ThixFred", "Befehle von ThixFred: Einstellungen, Plugins, Store, Themes, Programme neu einlesen, Beenden.", "", "rocket"),
+        Builtin(AppsId, T("Programme", "Programs"), T("Programme starten: Startmenü, Desktop und Store-Apps (Windows), Programme-Ordner (macOS).", "Start programs: Start menu, desktop and Store apps (Windows), the Applications folder (macOS)."), "", "apps"),
+        Builtin(CalculatorId, T("Rechner", "Calculator"), T("Rechnet, was du tippst: 3,5 * (2 + 1)^2, sqrt(2), 200 + 15 %, 0xff. Enter kopiert das Ergebnis.", "Calculates what you type: 3.5 * (2 + 1)^2, sqrt(2), 200 + 15 %, 0xff. Enter copies the result."), "", "grid"),
+        Builtin(TerminalId, "Terminal", T("Führt einen Befehl aus: >ping heise.de läuft im Launcher, Umschalt+Enter im Terminal-Fenster.", "Runs a command: >ping heise.de runs in the launcher, Shift+Enter in a terminal window."), ">", "terminal"),
+        Builtin(RunningId, T("Programme beenden", "Quit programs"), T("Laufende Programme schließen: kill word. Umschalt+Enter beendet sofort.", "Close running programs: kill word. Shift+Enter ends them at once."), "kill", "x-circle"),
+        Builtin(SystemId, "System", T("Sperren, Energie sparen, Abmelden, Neu starten, Herunterfahren, Papierkorb leeren.", "Lock, sleep, sign out, restart, shut down, empty the trash."), "", "power"),
+        Builtin(WebId, "Web", T("Adressen öffnen (heise.de) und Websuchen mit Schlüsselwort (g, wiki, yt …).", "Open addresses (heise.de) and web searches by keyword (g, wiki, yt …)."), "", "globe"),
+        Builtin(ThixFredId, "ThixFred", T("Befehle von ThixFred: Einstellungen, Plugins, Store, Themes, Programme neu einlesen, Beenden.", "Commands of ThixFred: Settings, Plugins, Store, Themes, Rescan programs, Quit."), "", "rocket"),
     ];
 
     /// <summary>Built-ins, then plugin folders and scripts by name.</summary>
@@ -94,22 +94,22 @@ public static class PluginService
     public static void SetKeyword(string id, string keyword)
     {
         var value = keyword.Trim().ToLowerInvariant();
-        var plugin = Find(id) ?? throw new BusinessException("Dieses Plugin gibt es nicht (mehr).");
+        var plugin = Find(id) ?? throw new BusinessException(T("Dieses Plugin gibt es nicht (mehr).", "This plugin does not exist (anymore)."));
         if (value.Any(char.IsWhiteSpace) || value.Length > 20)
         {
-            throw new BusinessException("Das Schlüsselwort hat höchstens 20 Zeichen und kein Leerzeichen.", nameof(PluginPreference.Keyword));
+            throw new BusinessException(T("Das Schlüsselwort hat höchstens 20 Zeichen und kein Leerzeichen.", "The keyword has at most 20 characters and no space."), nameof(PluginPreference.Keyword));
         }
 
         var effective = value.Length > 0 ? value : plugin.DefaultKeyword;
         if (effective.Length == 0 && plugin.Id is TerminalId or RunningId)
         {
-            throw new BusinessException("Dieses Plugin braucht ein Schlüsselwort.", nameof(PluginPreference.Keyword));
+            throw new BusinessException(T("Dieses Plugin braucht ein Schlüsselwort.", "This plugin needs a keyword."), nameof(PluginPreference.Keyword));
         }
 
         var other = List().FirstOrDefault(candidate => candidate.Id != id && candidate.IsEnabled && effective.Length > 0 && candidate.Keyword == effective);
         if (other is not null)
         {
-            throw new BusinessException($"„{effective}“ ist schon das Schlüsselwort von „{other.Name}“.", nameof(PluginPreference.Keyword));
+            throw new BusinessException(F("„{0}“ ist schon das Schlüsselwort von „{1}“.", "“{0}” is already the keyword of “{1}”.", effective, other.Name), nameof(PluginPreference.Keyword));
         }
 
         ChangePreference(id, preference => preference with { Keyword = value == plugin.DefaultKeyword ? "" : value });
@@ -119,11 +119,11 @@ public static class PluginService
     public static void Remove(string id)
     {
         AccessPolicy.EnsureConfigurationEditable();
-        var plugin = Find(id) ?? throw new BusinessException("Dieses Plugin gibt es nicht (mehr).");
+        var plugin = Find(id) ?? throw new BusinessException(T("Dieses Plugin gibt es nicht (mehr).", "This plugin does not exist (anymore)."));
         switch (plugin.Source)
         {
             case PluginSource.BuiltIn:
-                throw new BusinessException("Eingebaute Plugins lassen sich nur ausschalten.");
+                throw new BusinessException(T("Eingebaute Plugins lassen sich nur ausschalten.", "Built-in plugins can only be turned off."));
             case PluginSource.Script:
                 ScriptService.Delete(id["script:".Length..]);
                 return;
@@ -152,8 +152,8 @@ public static class PluginService
         var output = result.Output.Trim();
         if (!result.Succeeded)
         {
-            var error = result.TimedOut ? $"{plugin.Name} hat länger als {plugin.TimeoutSeconds} s gebraucht und wurde beendet." :
-                result.Error.Trim() is { Length: > 0 } text ? text : $"{plugin.Name} ist mit Code {result.ExitCode} beendet.";
+            var error = result.TimedOut ? F("{0} hat länger als {1} s gebraucht und wurde beendet.", "{0} took longer than {1} s and was stopped.", plugin.Name, plugin.TimeoutSeconds) :
+                result.Error.Trim() is { Length: > 0 } text ? text : F("{0} ist mit Code {1} beendet.", "{0} ended with code {1}.", plugin.Name, result.ExitCode);
             return LaunchOutcome.Show(error.Length > 600 ? error[..600] + " …" : error, isError: true);
         }
 
@@ -165,7 +165,7 @@ public static class PluginService
             case ScriptOutput.None:
                 return LaunchOutcome.Done;
             default:
-                return LaunchOutcome.Show(output.Length == 0 ? $"{plugin.Name}: fertig." : output);
+                return LaunchOutcome.Show(output.Length == 0 ? F("{0}: fertig.", "{0}: done.", plugin.Name) : output);
         }
     }
 
@@ -177,7 +177,7 @@ public static class PluginService
         if (!result.Succeeded)
         {
             Log.Warning($"Plugin {plugin.Id}: {(result.TimedOut ? "timed out" : $"exit code {result.ExitCode}")}");
-            return [ErrorResult(plugin, result.TimedOut ? $"Keine Antwort nach {plugin.TimeoutSeconds} s" : FirstLine(result.Error) ?? $"Fehler (Code {result.ExitCode})")];
+            return [ErrorResult(plugin, result.TimedOut ? F("Keine Antwort nach {0} s", "No answer after {0} s", plugin.TimeoutSeconds) : FirstLine(result.Error) ?? F("Fehler (Code {0})", "Error (code {0})", result.ExitCode))];
         }
 
         return ParseResults(plugin, result.Output);
@@ -222,10 +222,10 @@ public static class PluginService
             {
                 Id = $"plugin:{plugin.Id}:{index}",
                 Title = line,
-                Subtitle = $"{plugin.Name} · Enter kopiert",
+                Subtitle = F("{0} · Enter kopiert", "{0} · Enter copies", plugin.Name),
                 Kind = ResultKind.Plugin,
                 Icon = ResultIcon.Of(plugin.Icon),
-                Action = new LaunchAction("Kopieren", LaunchActionKind.Copy, line),
+                Action = new LaunchAction(T("Kopieren", "Copy"), LaunchActionKind.Copy, line),
                 Score = 500 - index++,
             });
         }
@@ -258,10 +258,10 @@ public static class PluginService
     internal static PluginManifest ReadManifest(string folder)
     {
         var manifest = JsonFile.Read<PluginManifest>(Path.Combine(folder, ManifestFile))
-                       ?? throw new BusinessException($"Im Plugin fehlt {ManifestFile} (oder sie ist beschädigt).");
+                       ?? throw new BusinessException(F("Im Plugin fehlt {0} (oder sie ist beschädigt).", "The plugin has no {0} (or it is damaged).", ManifestFile));
         if (!Slug.IsValid(manifest.Id) || manifest.Name.Trim().Length == 0)
         {
-            throw new BusinessException("Das Plugin braucht eine Kennung (kleine Buchstaben, Ziffern, „-“) und einen Namen.");
+            throw new BusinessException(T("Das Plugin braucht eine Kennung (kleine Buchstaben, Ziffern, „-“) und einen Namen.", "The plugin needs an id (lowercase letters, digits, “-”) and a name."));
         }
 
         foreach (var script in new[] { manifest.Script, manifest.ScriptWindows, manifest.ScriptMacOS }.Where(script => script is not null))
@@ -269,7 +269,7 @@ public static class PluginService
             var full = Path.GetFullPath(Path.Combine(folder, script!));
             if (!full.StartsWith(Path.GetFullPath(folder) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
             {
-                throw new BusinessException("Das Skript eines Plugins muss in seinem Ordner liegen.");
+                throw new BusinessException(T("Das Skript eines Plugins muss in seinem Ordner liegen.", "The script of a plugin must be in its folder."));
             }
         }
 
@@ -279,15 +279,15 @@ public static class PluginService
     private static PluginInfo Runnable(string id)
     {
         AccessPolicy.EnsureScriptsAllowed();
-        var plugin = Find(id) ?? throw new BusinessException("Dieses Plugin gibt es nicht (mehr).");
+        var plugin = Find(id) ?? throw new BusinessException(T("Dieses Plugin gibt es nicht (mehr).", "This plugin does not exist (anymore)."));
         if (!plugin.IsEnabled)
         {
-            throw new BusinessException($"{plugin.Name} ist ausgeschaltet (Plugins).");
+            throw new BusinessException(F("{0} ist ausgeschaltet (Plugins).", "{0} is turned off (Plugins).", plugin.Name));
         }
 
         if (!plugin.IsSupported || plugin.ScriptPath is null)
         {
-            throw new BusinessException($"{plugin.Name} läuft auf diesem System nicht (es fehlt das Programm für sein Skript).");
+            throw new BusinessException(F("{0} läuft auf diesem System nicht (es fehlt das Programm für sein Skript).", "{0} does not run on this system (the program for its script is missing).", plugin.Name));
         }
 
         return plugin;
@@ -301,7 +301,7 @@ public static class PluginService
         }
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
-            throw new BusinessException($"{plugin.Name} ließ sich nicht starten: {exception.Message}");
+            throw new BusinessException(F("{0} ließ sich nicht starten: {1}", "{0} could not be started: {1}", plugin.Name, exception.Message));
         }
     }
 
@@ -318,11 +318,11 @@ public static class PluginService
         var argument = Text("arg") ?? title;
         var action = (Text("action") ?? "copy").ToLowerInvariant() switch
         {
-            "open" => new LaunchAction("Öffnen", LaunchActionKind.Open, argument),
-            "terminal" => new LaunchAction("Im Terminal ausführen", LaunchActionKind.Terminal, argument),
-            "run" => new LaunchAction("Ausführen", LaunchActionKind.Script, plugin.Id, argument),
-            "query" => new LaunchAction("Weiter", LaunchActionKind.SetQuery, argument),
-            _ => new LaunchAction("Kopieren", LaunchActionKind.Copy, argument),
+            "open" => new LaunchAction(T("Öffnen", "Open"), LaunchActionKind.Open, argument),
+            "terminal" => new LaunchAction(T("Im Terminal ausführen", "Run in terminal"), LaunchActionKind.Terminal, argument),
+            "run" => new LaunchAction(T("Ausführen", "Run"), LaunchActionKind.Script, plugin.Id, argument),
+            "query" => new LaunchAction(T("Weiter", "Continue"), LaunchActionKind.SetQuery, argument),
+            _ => new LaunchAction(T("Kopieren", "Copy"), LaunchActionKind.Copy, argument),
         };
         return new SearchResult
         {
@@ -341,10 +341,10 @@ public static class PluginService
     {
         Id = $"plugin:{plugin.Id}:error",
         Title = $"{plugin.Name}: {message}",
-        Subtitle = "Das Plugin hat keine Ergebnisse geliefert",
+        Subtitle = T("Das Plugin hat keine Ergebnisse geliefert", "The plugin returned no results"),
         Kind = ResultKind.Plugin,
         Icon = ResultIcon.Of("alert"),
-        Action = new LaunchAction("Plugins öffnen", LaunchActionKind.App, nameof(AppCommand.Plugins)),
+        Action = new LaunchAction(T("Plugins öffnen", "Open plugins"), LaunchActionKind.App, nameof(AppCommand.Plugins)),
         Score = 400,
     };
 
@@ -418,7 +418,7 @@ public static class PluginService
                 Folder = AppPaths.ScriptsDirectory,
                 ScriptPath = path,
                 IsSupported = path is not null && ScriptRunner.InterpreterFor(path) is not null,
-                Author = "Eigenes Skript",
+                Author = T("Eigenes Skript", "Your own script"),
             }));
         }
 

@@ -58,19 +58,19 @@ public static class WebSearchService
         var url = search.Url.Trim();
         if (name.Length == 0)
         {
-            throw new BusinessException("Bitte einen Namen angeben.", nameof(WebSearch.Name));
+            throw new BusinessException(T("Bitte einen Namen angeben.", "Please enter a name."), nameof(WebSearch.Name));
         }
 
         if (keyword.Length == 0 || keyword.Any(char.IsWhiteSpace) || keyword.Length > 20)
         {
-            throw new BusinessException("Das Schlüsselwort braucht 1 bis 20 Zeichen ohne Leerzeichen.", nameof(WebSearch.Keyword));
+            throw new BusinessException(T("Das Schlüsselwort braucht 1 bis 20 Zeichen ohne Leerzeichen.", "The keyword needs 1 to 20 characters without spaces."), nameof(WebSearch.Keyword));
         }
 
         if (!url.Contains(QueryPlaceholder, StringComparison.OrdinalIgnoreCase) ||
             !Uri.TryCreate(url.Replace(QueryPlaceholder, "x", StringComparison.OrdinalIgnoreCase), UriKind.Absolute, out var uri) ||
             uri.Scheme is not ("http" or "https"))
         {
-            throw new BusinessException("Die Adresse muss mit http:// oder https:// beginnen und {query} enthalten.", nameof(WebSearch.Url));
+            throw new BusinessException(T("Die Adresse muss mit http:// oder https:// beginnen und {query} enthalten.", "The address must start with http:// or https:// and contain {query}."), nameof(WebSearch.Url));
         }
 
         lock (Gate)
@@ -78,7 +78,7 @@ public static class WebSearchService
             var id = search.Id.Length > 0 ? search.Id : Slug.Make(name, "suche", candidate => Searches.Any(other => other.Id == candidate));
             if (Searches.Any(other => other.Id != id && other.IsEnabled && search.IsEnabled && string.Equals(other.Keyword, keyword, StringComparison.OrdinalIgnoreCase)))
             {
-                throw new BusinessException($"Das Schlüsselwort „{keyword}“ hat schon eine andere Websuche.", nameof(WebSearch.Keyword));
+                throw new BusinessException(F("Das Schlüsselwort „{0}“ hat schon eine andere Websuche.", "Another web search already has the keyword “{0}”.", keyword), nameof(WebSearch.Keyword));
             }
 
             var saved = search with { Id = id, Name = name, Keyword = keyword, Url = url, UpdatedAt = AppClock.UtcNow };
@@ -103,7 +103,7 @@ public static class WebSearchService
         AccessPolicy.EnsureConfigurationEditable();
         if (SettingsService.Get().DefaultWebSearchId == id)
         {
-            throw new BusinessException("Das ist die Websuche für „Im Web suchen“ – erst eine andere wählen (Einstellungen › Suche).");
+            throw new BusinessException(T("Das ist die Websuche für „Im Web suchen“ – erst eine andere wählen (Einstellungen › Suche).", "This is the web search for “Search the web” – choose another one first (Settings › Search)."));
         }
 
         lock (Gate)

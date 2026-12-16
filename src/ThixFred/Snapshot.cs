@@ -177,10 +177,10 @@ internal static class Snapshot
                 return;
             }
 
-            run.Progress.Report(new MatSetupReport($"Installiere ThixFred nach {ProgramFolder}", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Programmdatei kopiert", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Startmenü-Eintrag angelegt", MatSetupStepState.Done));
-            run.Progress.Report(new MatSetupReport("Autostart bei der Windows-Anmeldung eingerichtet", MatSetupStepState.Running, 65));
+            run.Progress.Report(new MatSetupReport(F("Installiere ThixFred nach {0}", "Installing ThixFred to {0}", ProgramFolder), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Programmdatei kopiert", "Program file copied"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Startmenü-Eintrag angelegt", "Start menu entry created"), MatSetupStepState.Done));
+            run.Progress.Report(new MatSetupReport(T("Autostart bei der Windows-Anmeldung eingerichtet", "Autostart at Windows sign-in set up"), MatSetupStepState.Running, 65));
             await hold.Task;
         });
         window.Show();
@@ -331,7 +331,7 @@ internal static class Snapshot
 
     private static void RenderToast(string folder, string theme, SnapshotReport report)
     {
-        var toast = MatNotification.Show("ThixFred ist bereit", "Öffne den Launcher jederzeit mit Alt + Leertaste.");
+        var toast = MatNotification.Show(T("ThixFred ist bereit", "ThixFred is ready"), T("Öffne den Launcher jederzeit mit Alt + Leertaste.", "Open the launcher any time with Alt + Space."));
         Settle(toast);
         Save(toast, folder, $"toast-{theme}.png", report);
         toast.Close();

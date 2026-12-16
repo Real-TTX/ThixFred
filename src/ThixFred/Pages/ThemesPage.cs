@@ -18,8 +18,8 @@ namespace ThixFred.Pages;
 /// </summary>
 public sealed class ThemesPage : UserControl, IRefreshable, ISearchable
 {
-    private static readonly string[] Filters = ["Alle", "Eingebaut", "Eigene", "Hell", "Dunkel"];
-    private static readonly string[] Sortings = ["Name", "Zuletzt geändert"];
+    private static string[] Filters => [T("Alle", "All"), T("Eingebaut", "Built-in"), T("Eigene", "Your own"), T("Hell", "Light"), T("Dunkel", "Dark")];
+    private static string[] Sortings => ["Name", T("Zuletzt geändert", "Last changed")];
 
     private readonly MainWindow _window;
     private readonly ListLayout _layout;
@@ -27,15 +27,15 @@ public sealed class ThemesPage : UserControl, IRefreshable, ISearchable
     public ThemesPage(MainWindow window)
     {
         _window = window;
-        var toolbar = new ListToolbar("Themes durchsuchen", Filters, Sortings);
-        var list = new EntityList("Kein Theme passt zur Suche.");
-        list.AddTile("plus", "Neues Theme", "Eigene Farben, Ecken, Schrift – mit Live-Vorschau", () => Open(ThemeService.LightId, asNew: true));
-        list.AddTile("store", "Mehr im Store", "Weitere Themes zum Installieren", () => _window.ShowStore(StoreItemKind.Theme));
-        _layout = new ListLayout("Themes", "So sieht der Launcher aus. Eigene Themes kommen mit der Cloud auf deine anderen Computer, weitere gibt es im Store.", toolbar, list, "themes");
+        var toolbar = new ListToolbar(T("Themes durchsuchen", "Search themes"), Filters, Sortings);
+        var list = new EntityList(T("Kein Theme passt zur Suche.", "No theme matches the search."));
+        list.AddTile("plus", T("Neues Theme", "New theme"), T("Eigene Farben, Ecken, Schrift – mit Live-Vorschau", "Your own colors, corners, font – with live preview"), () => Open(ThemeService.LightId, asNew: true));
+        list.AddTile("store", T("Mehr im Store", "More in the store"), T("Weitere Themes zum Installieren", "More themes to install"), () => _window.ShowStore(StoreItemKind.Theme));
+        _layout = new ListLayout("Themes", T("So sieht der Launcher aus. Eigene Themes kommen mit der Cloud auf deine anderen Computer, weitere gibt es im Store.", "This is how the launcher looks. Your own themes come to your other computers with the cloud, more are in the store."), toolbar, list, "themes");
         _layout.AddActions(
-            Ui.Button("plus", "Neues Theme", "MatButton.Primary", () => Open(ThemeService.LightId, asNew: true)),
-            Ui.Button("monitor", "Wie das System verwenden", click: () => Apply(() => ThemeService.Use(LauncherTheme.SystemId))),
-            Ui.Button("store", "Themes im Store", click: () => _window.ShowStore(StoreItemKind.Theme)));
+            Ui.Button("plus", T("Neues Theme", "New theme"), "MatButton.Primary", () => Open(ThemeService.LightId, asNew: true)),
+            Ui.Button("monitor", T("Wie das System verwenden", "Follow the system"), click: () => Apply(() => ThemeService.Use(LauncherTheme.SystemId))),
+            Ui.Button("store", T("Themes im Store", "Themes in the store"), click: () => _window.ShowStore(StoreItemKind.Theme)));
         toolbar.Changed += (_, _) => Refresh();
         list.Opened += (_, id) => Open(id, asNew: false);
         Content = Ui.Page(_layout, double.PositiveInfinity);
@@ -64,19 +64,20 @@ public sealed class ThemesPage : UserControl, IRefreshable, ISearchable
         shown = toolbar.SortIndex == 1 ? shown.OrderByDescending(theme => theme.UpdatedAt) : shown.OrderBy(theme => theme.Name, StringComparer.CurrentCultureIgnoreCase);
         _layout.List.Show(shown.Select(theme => Row(theme, chosen)).ToList(), all.Count);
         _layout.Message.Show(chosen == LauncherTheme.SystemId
-            ? "Der Launcher folgt dem System: ThixFred Hell oder ThixFred Dunkel."
-            : $"Der Launcher verwendet „{ThemeService.Find(chosen)?.Name ?? chosen}“.", InfoSeverity.Info);
+            ? T("Der Launcher folgt dem System: ThixFred Hell oder ThixFred Dunkel.", "The launcher follows the system: ThixFred Hell or ThixFred Dunkel.")
+            : F("Der Launcher verwendet „{0}“.", "The launcher uses “{0}”.", ThemeService.Find(chosen)?.Name ?? chosen), InfoSeverity.Info);
     }
 
     private EntityRow Row(LauncherTheme theme, string chosen)
     {
-        var badges = new List<string> { theme.IsBuiltIn ? "Eingebaut" : "Eigenes", theme.IsDark ? "Dunkel" : "Hell" };
+        var badges = new List<string> { theme.IsBuiltIn ? T("Eingebaut", "Built-in") : T("Eigenes", "Your own"), theme.IsDark ? T("Dunkel", "Dark") : T("Hell", "Light") };
         if (theme.Id == chosen)
         {
-            badges.Insert(0, "in Verwendung");
+            badges.Insert(0, T("in Verwendung", "in use"));
         }
 
-        var subtitle = $"{theme.Backdrop switch { ThemeBackdrop.Acrylic => "Glas (Acryl)", ThemeBackdrop.Mica => "Glas (Mica)", _ when !theme.Shadow && theme.CornerRadius == 0 => "Flach und eckig", _ => "Deckend" }} · Schrift {theme.FontSize:0} px · Breite {theme.Width:0} px"
+        var backdrop = theme.Backdrop switch { ThemeBackdrop.Acrylic => T("Glas (Acryl)", "Glass (acrylic)"), ThemeBackdrop.Mica => T("Glas (Mica)", "Glass (Mica)"), _ when !theme.Shadow && theme.CornerRadius == 0 => T("Flach und eckig", "Flat and square"), _ => T("Deckend", "Opaque") };
+        var subtitle = F("{0} · Schrift {1:0} px · Breite {2:0} px", "{0} · font {1:0} px · width {2:0} px", backdrop, theme.FontSize, theme.Width)
                        + (theme.Author.Length > 0 && !theme.IsBuiltIn ? $" · {theme.Author}" : "");
         return new EntityRow(theme.Id, "palette", theme.Name, subtitle)
         {
@@ -85,7 +86,7 @@ public sealed class ThemesPage : UserControl, IRefreshable, ISearchable
             Banner = () => Preview(theme),
             Trailing = () =>
             {
-                var use = Ui.Button("check", "Verwenden", click: () => Apply(() => ThemeService.Use(theme.Id)));
+                var use = Ui.Button("check", T("Verwenden", "Use"), click: () => Apply(() => ThemeService.Use(theme.Id)));
                 use.IsEnabled = theme.Id != chosen;
                 return use;
             },
@@ -220,19 +221,19 @@ public sealed class ThemeEditPage : UserControl
         _window = window;
         _theme = theme;
         var isNew = theme.Id.Length == 0;
-        _layout = new EditLayout(isNew ? "Neues Theme" : theme.Name,
-            theme.IsBuiltIn ? "Ein eingebautes Theme – zum Ändern „Duplizieren“." : "Farben sind #RRGGBB oder mit Deckkraft #AARRGGBB (AA: 00 durchsichtig … FF deckend).");
+        _layout = new EditLayout(isNew ? T("Neues Theme", "New theme") : theme.Name,
+            theme.IsBuiltIn ? T("Ein eingebautes Theme – zum Ändern „Duplizieren“.", "A built-in theme – to change it, “Duplicate”.") : T("Farben sind #RRGGBB oder mit Deckkraft #AARRGGBB (AA: 00 durchsichtig … FF deckend).", "Colors are #RRGGBB or with opacity #AARRGGBB (AA: 00 transparent … FF opaque)."));
 
         _name.Text = theme.Name;
         AutomationProperties.SetName(_name, "Name");
-        _backdrop.ItemsSource = new[] { "Deckend", "Glas (Acryl)", "Glas (Mica, nur Windows 11)" };
+        _backdrop.ItemsSource = new[] { T("Deckend", "Opaque"), T("Glas (Acryl)", "Glass (acrylic)"), T("Glas (Mica, nur Windows 11)", "Glass (Mica, Windows 11 only)") };
         _backdrop.SelectedIndex = Array.IndexOf(Backdrops, theme.Backdrop);
         _radius.Value = (decimal)theme.CornerRadius;
         _fontSize.Value = (decimal)theme.FontSize;
         _width.Value = (decimal)theme.Width;
         _padding.Value = (decimal)theme.Padding;
-        _dark = Ui.Switch("Dunkles Theme", theme.IsDark, _ => Preview());
-        _shadow = Ui.Switch("Schatten", theme.Shadow, _ => Preview());
+        _dark = Ui.Switch(T("Dunkles Theme", "Dark theme"), theme.IsDark, _ => Preview());
+        _shadow = Ui.Switch(T("Schatten", "Shadow"), theme.Shadow, _ => Preview());
 
         var colorGrid = new Avalonia.Controls.Primitives.UniformGrid { Columns = 2, MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left };
         var colors = new StackPanel { MaxWidth = 560, HorizontalAlignment = HorizontalAlignment.Left };
@@ -245,29 +246,29 @@ public sealed class ThemeEditPage : UserControl
 
         foreach (var (field, label, value) in new[]
                  {
-                     (nameof(LauncherTheme.Background), "Hintergrund", theme.Background),
+                     (nameof(LauncherTheme.Background), T("Hintergrund", "Background"), theme.Background),
                      (nameof(LauncherTheme.Text), "Text", theme.Text),
-                     (nameof(LauncherTheme.MutedText), "Text, gedämpft", theme.MutedText),
-                     (nameof(LauncherTheme.Accent), "Akzent", theme.Accent),
-                     (nameof(LauncherTheme.Selection), "Auswahl", theme.Selection),
-                     (nameof(LauncherTheme.Border), "Rand", theme.Border),
-                     (nameof(LauncherTheme.SelectionText), "Text der Auswahl (leer: wie Text)", theme.SelectionText),
+                     (nameof(LauncherTheme.MutedText), T("Text, gedämpft", "Text, muted"), theme.MutedText),
+                     (nameof(LauncherTheme.Accent), T("Akzent", "Accent"), theme.Accent),
+                     (nameof(LauncherTheme.Selection), T("Auswahl", "Selection"), theme.Selection),
+                     (nameof(LauncherTheme.Border), T("Rand", "Border"), theme.Border),
+                     (nameof(LauncherTheme.SelectionText), T("Text der Auswahl (leer: wie Text)", "Selection text (empty: like Text)"), theme.SelectionText),
                  })
         {
             colorGrid.Children.Add(ColorField(field, label, value));
         }
 
         var form = new StackPanel { MaxWidth = 460, HorizontalAlignment = HorizontalAlignment.Left };
-        form.Children.Add(Ui.Field("Hintergrund des Fensters", _backdrop, nameof(LauncherTheme.Backdrop), "Glas lässt den Desktop verschwommen durchscheinen; der Hintergrund färbt es."));
-        form.Children.Add(Ui.Field("Ecken (px)", _radius, nameof(LauncherTheme.CornerRadius)));
-        form.Children.Add(Ui.Field("Schriftgröße der Suche (px)", _fontSize, nameof(LauncherTheme.FontSize)));
-        form.Children.Add(Ui.Field("Breite (px)", _width, nameof(LauncherTheme.Width)));
-        form.Children.Add(Ui.Field("Innenabstand (px)", _padding, nameof(LauncherTheme.Padding)));
-        form.Children.Add(Ui.Row("Schatten", "Nur bei deckendem Hintergrund (Glas wirft den des Systems). Flache, eckige Themes wie „Kante“ haben keinen.", _shadow));
-        form.Children.Add(Ui.Row("Dunkles Theme", "Bildlaufleisten und Tooltips dunkel.", _dark, last: true));
+        form.Children.Add(Ui.Field(T("Hintergrund des Fensters", "Window background"), _backdrop, nameof(LauncherTheme.Backdrop), T("Glas lässt den Desktop verschwommen durchscheinen; der Hintergrund färbt es.", "Glass lets the desktop show through blurred; the background tints it.")));
+        form.Children.Add(Ui.Field(T("Ecken (px)", "Corners (px)"), _radius, nameof(LauncherTheme.CornerRadius)));
+        form.Children.Add(Ui.Field(T("Schriftgröße der Suche (px)", "Search font size (px)"), _fontSize, nameof(LauncherTheme.FontSize)));
+        form.Children.Add(Ui.Field(T("Breite (px)", "Width (px)"), _width, nameof(LauncherTheme.Width)));
+        form.Children.Add(Ui.Field(T("Innenabstand (px)", "Padding (px)"), _padding, nameof(LauncherTheme.Padding)));
+        form.Children.Add(Ui.Row(T("Schatten", "Shadow"), T("Nur bei deckendem Hintergrund (Glas wirft den des Systems). Flache, eckige Themes wie „Kante“ haben keinen.", "Only with an opaque background (glass casts the system’s). Flat, square themes like “Kante” have none."), _shadow));
+        form.Children.Add(Ui.Row(T("Dunkles Theme", "Dark theme"), T("Bildlaufleisten und Tooltips dunkel.", "Dark scrollbars and tooltips."), _dark, last: true));
 
-        _layout.AddTab("Farben", colors);
-        _layout.AddTab("Form", form);
+        _layout.AddTab(T("Farben", "Colors"), colors);
+        _layout.AddTab(T("Form", "Shape"), form);
         foreach (var control in _colors.Values.Cast<Control>().Concat([_name, _backdrop, _radius, _fontSize, _width, _padding]))
         {
             control.IsEnabled = !theme.IsBuiltIn;
@@ -283,10 +284,10 @@ public sealed class ThemeEditPage : UserControl
 
         if (!theme.IsBuiltIn)
         {
-            _layout.AddAction("check", "Speichern", () => Save(use: false), "MatButton.Primary");
+            _layout.AddAction("check", T("Speichern", "Save"), () => Save(use: false), "MatButton.Primary");
         }
 
-        _layout.AddAction("palette", theme.IsBuiltIn ? "Verwenden" : "Speichern und verwenden", () =>
+        _layout.AddAction("palette", theme.IsBuiltIn ? T("Verwenden", "Use") : T("Speichern und verwenden", "Save and use"), () =>
         {
             if (theme.IsBuiltIn)
             {
@@ -299,13 +300,13 @@ public sealed class ThemeEditPage : UserControl
         }, theme.IsBuiltIn ? "MatButton.Primary" : null);
         if (!isNew)
         {
-            _layout.AddAction("copy", "Duplizieren", () => Run(() => _window.OpenPage(new ThemeEditPage(_window, ThemeService.Duplicate(theme.Id)))));
+            _layout.AddAction("copy", T("Duplizieren", "Duplicate"), () => Run(() => _window.OpenPage(new ThemeEditPage(_window, ThemeService.Duplicate(theme.Id)))));
         }
 
-        _layout.AddAction("back", "Zurück", window.GoBack);
+        _layout.AddAction("back", T("Zurück", "Back"), window.GoBack);
         if (!isNew && !theme.IsBuiltIn)
         {
-            _layout.AddAction("trash", "Löschen", () => _ = DeleteAsync(), "MatButton.Danger", separated: true);
+            _layout.AddAction("trash", T("Löschen", "Delete"), () => _ = DeleteAsync(), "MatButton.Danger", separated: true);
         }
 
         // the preview with sample results above the tabs: every change shows at once
@@ -320,7 +321,7 @@ public sealed class ThemeEditPage : UserControl
             HorizontalAlignment = HorizontalAlignment.Left,
             Child = new LayoutTransformControl { LayoutTransform = new ScaleTransform(0.75, 0.75), Child = _preview },
         }.Use(Border.BackgroundProperty, "Mat.Bg2");
-        AutomationProperties.SetName(previewHost, "Vorschau");
+        AutomationProperties.SetName(previewHost, T("Vorschau", "Preview"));
         _layout.Children.Insert(_layout.Children.IndexOf(_layout.Message), previewHost);
         Content = Ui.Page(_layout, 900);
         Preview();
@@ -418,7 +419,7 @@ public sealed class ThemeEditPage : UserControl
 
     private async Task DeleteAsync()
     {
-        if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), $"„{_theme.Name}“ löschen?", "Das Theme wird gelöscht – mit der Cloud auf all deinen Computern.", "Löschen", isDestructive: true))
+        if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), F("„{0}“ löschen?", "Delete “{0}”?", _theme.Name), T("Das Theme wird gelöscht – mit der Cloud auf all deinen Computern.", "The theme is deleted – with the cloud, on all your computers."), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }
@@ -443,8 +444,8 @@ public sealed class ThemeEditPage : UserControl
     /// <summary>What the preview shows (and the snapshots): a search for "vis".</summary>
     internal static IReadOnlyList<SearchResult> SampleResults() =>
     [
-        new SearchResult { Id = "a", Title = "Visual Studio Code", Subtitle = "C:\\Program Files\\Microsoft VS Code\\Code.exe", Kind = ResultKind.Application, Icon = ResultIcon.Of("code"), Action = new LaunchAction("Öffnen", LaunchActionKind.Open, "x"), AlternateAction = new LaunchAction("Als Administrator öffnen", LaunchActionKind.OpenAsAdministrator, "x") },
-        new SearchResult { Id = "b", Title = "Visio", Subtitle = "Microsoft 365", Kind = ResultKind.Application, Icon = ResultIcon.Of("layers"), Action = new LaunchAction("Öffnen", LaunchActionKind.Open, "x") },
-        new SearchResult { Id = "c", Title = "„vis“ mit Google suchen", Subtitle = "https://www.google.com/search?q=vis", Kind = ResultKind.WebSearch, Icon = ResultIcon.Of("search"), Action = new LaunchAction("Suchen", LaunchActionKind.Open, "x") },
+        new SearchResult { Id = "a", Title = "Visual Studio Code", Subtitle = "C:\\Program Files\\Microsoft VS Code\\Code.exe", Kind = ResultKind.Application, Icon = ResultIcon.Of("code"), Action = new LaunchAction(T("Öffnen", "Open"), LaunchActionKind.Open, "x"), AlternateAction = new LaunchAction(T("Als Administrator öffnen", "Open as administrator"), LaunchActionKind.OpenAsAdministrator, "x") },
+        new SearchResult { Id = "b", Title = "Visio", Subtitle = "Microsoft 365", Kind = ResultKind.Application, Icon = ResultIcon.Of("layers"), Action = new LaunchAction(T("Öffnen", "Open"), LaunchActionKind.Open, "x") },
+        new SearchResult { Id = "c", Title = T("„vis“ mit Google suchen", "Search Google for “vis”"), Subtitle = "https://www.google.com/search?q=vis", Kind = ResultKind.WebSearch, Icon = ResultIcon.Of("search"), Action = new LaunchAction(T("Suchen", "Search"), LaunchActionKind.Open, "x") },
     ];
 }

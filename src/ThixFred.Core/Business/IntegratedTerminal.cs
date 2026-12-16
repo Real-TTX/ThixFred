@@ -84,7 +84,7 @@ public static partial class IntegratedTerminal
         var text = command.Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte einen Befehl eingeben, z. B. ping heise.de");
+            throw new BusinessException(T("Bitte einen Befehl eingeben, z. B. ping heise.de", "Please enter a command, e.g. ping heise.de"));
         }
 
         CancellationTokenSource cancel;
@@ -92,7 +92,7 @@ public static partial class IntegratedTerminal
         {
             if (_cancel is not null)
             {
-                throw new BusinessException("Es läuft noch ein Befehl – Strg+C bricht ihn ab.");
+                throw new BusinessException(T("Es läuft noch ein Befehl – Strg+C bricht ihn ab.", "A command is still running – Ctrl+C cancels it."));
             }
 
             cancel = _cancel = new CancellationTokenSource();
@@ -154,7 +154,7 @@ public static partial class IntegratedTerminal
         }
         catch (Exception exception) when (exception is IOException or InvalidOperationException)
         {
-            Write("(Der Befehl nimmt keine Eingabe mehr an.)\n");
+            Write(T("(Der Befehl nimmt keine Eingabe mehr an.)\n", "(The command takes no more input.)\n"));
         }
 
         return true;
@@ -295,13 +295,13 @@ public static partial class IntegratedTerminal
         }
         catch (Exception exception) when (exception is ArgumentException or NotSupportedException or PathTooLongException)
         {
-            Write($"Ungültiger Pfad: {target}\n");
+            Write(F("Ungültiger Pfad: {0}\n", "Invalid path: {0}\n", target));
             return 1;
         }
 
         if (!Directory.Exists(full))
         {
-            Write($"Ordner nicht gefunden: {full}\n");
+            Write(F("Ordner nicht gefunden: {0}\n", "Folder not found: {0}\n", full));
             return 1;
         }
 
@@ -323,7 +323,7 @@ public static partial class IntegratedTerminal
         catch (Win32Exception exception)
         {
             Log.Warning($"Integrated terminal: the shell did not start ({exception.Message})");
-            throw new BusinessException($"Die Shell ließ sich nicht starten: {exception.Message}");
+            throw new BusinessException(F("Die Shell ließ sich nicht starten: {0}", "The shell could not be started: {0}", exception.Message));
         }
 
         lock (Gate)

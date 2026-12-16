@@ -75,17 +75,17 @@ public static class StoreService
         AccessPolicy.EnsureStoreAllowed();
         if (!Slug.IsValid(item.Id))
         {
-            throw new BusinessException("Dieses Paket hat keine gültige Kennung.");
+            throw new BusinessException(T("Dieses Paket hat keine gültige Kennung.", "This package does not have a valid ID."));
         }
 
         if (!IsSupported(item))
         {
-            throw new BusinessException($"{item.Name} gibt es für dieses System nicht.");
+            throw new BusinessException(F("{0} gibt es für dieses System nicht.", "{0} is not available for this system.", item.Name));
         }
 
         if (item.Kind == StoreItemKind.Plugin && PluginService.BuiltIn.Any(plugin => plugin.Id == item.Id))
         {
-            throw new BusinessException("Ein Plugin des Stores darf kein eingebautes ersetzen.");
+            throw new BusinessException(T("Ein Plugin des Stores darf kein eingebautes ersetzen.", "A plugin from the store must not replace a built-in one."));
         }
 
         await InstallGate.WaitAsync(cancellationToken);
@@ -242,7 +242,7 @@ public static class StoreService
                 return offline;
             }
 
-            throw new BusinessException("Der Store ist gerade nicht erreichbar. Bitte später noch einmal versuchen.");
+            throw new BusinessException(T("Der Store ist gerade nicht erreichbar. Bitte später noch einmal versuchen.", "The store cannot be reached right now. Please try again later."));
         }
     }
 
@@ -253,7 +253,7 @@ public static class StoreService
     {
         if (!Uri.TryCreate(new Uri(CatalogUrl), item.Download, out var address) || address.Scheme is not ("https" or "http"))
         {
-            throw new BusinessException($"{item.Name} hat keine gültige Download-Adresse.");
+            throw new BusinessException(F("{0} hat keine gültige Download-Adresse.", "{0} does not have a valid download address.", item.Name));
         }
 
         byte[] bytes;
@@ -264,14 +264,14 @@ public static class StoreService
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-            throw new BusinessException($"{item.Name} ließ sich nicht laden ({exception.Message}).");
+            throw new BusinessException(F("{0} ließ sich nicht laden ({1}).", "{0} could not be downloaded ({1}).", item.Name, exception.Message));
         }
 
         var hash = Convert.ToHexStringLower(SHA256.HashData(bytes));
         if (item.Sha256.Length == 0 || !string.Equals(hash, item.Sha256, StringComparison.OrdinalIgnoreCase))
         {
             Log.Warning($"Store: {item.Id} has the wrong SHA-256 (expected {item.Sha256}, got {hash})");
-            throw new BusinessException($"{item.Name} ist nicht das Paket, das der Store beschreibt (Prüfsumme falsch) – es wurde nicht installiert.");
+            throw new BusinessException(F("{0} ist nicht das Paket, das der Store beschreibt (Prüfsumme falsch) – es wurde nicht installiert.", "{0} is not the package the store describes (wrong checksum) – it was not installed.", item.Name));
         }
 
         return bytes;
@@ -294,7 +294,7 @@ public static class StoreService
                     var destination = Path.GetFullPath(Path.Combine(staging, entry.FullName));
                     if (!destination.StartsWith(root, StringComparison.Ordinal))
                     {
-                        throw new BusinessException($"{item.Name} enthält Dateien außerhalb seines Ordners – es wurde nicht installiert.");
+                        throw new BusinessException(F("{0} enthält Dateien außerhalb seines Ordners – es wurde nicht installiert.", "{0} contains files outside its folder – it was not installed.", item.Name));
                     }
 
                     if (entry.FullName.EndsWith('/') || entry.FullName.EndsWith('\\'))
@@ -315,7 +315,7 @@ public static class StoreService
             var manifest = PluginService.ReadManifest(staging);
             if (manifest.Id != item.Id)
             {
-                throw new BusinessException($"{item.Name}: die Kennung im Paket ({manifest.Id}) passt nicht zum Store ({item.Id}).");
+                throw new BusinessException(F("{0}: die Kennung im Paket ({1}) passt nicht zum Store ({2}).", "{0}: the ID in the package ({1}) does not match the store ({2}).", item.Name, manifest.Id, item.Id));
             }
 
             PluginService.WriteStoreMarker(staging, item.Id, item.Version);
@@ -328,7 +328,7 @@ public static class StoreService
         }
         catch (InvalidDataException)
         {
-            throw new BusinessException($"{item.Name}: das Paket ist kein gültiges ZIP-Archiv.");
+            throw new BusinessException(F("{0}: das Paket ist kein gültiges ZIP-Archiv.", "{0}: the package is not a valid ZIP archive.", item.Name));
         }
         finally
         {

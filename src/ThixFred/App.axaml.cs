@@ -147,12 +147,12 @@ public partial class App : Application
         if (!SettingsService.Get().WelcomeShown)
         {
             SettingsService.Remember(settings => settings with { WelcomeShown = true });
-            _trayIcon.ShowNotification("ThixFred ist bereit", $"Öffne den Launcher jederzeit mit {HotkeyService.Display(SettingsService.Get().Hotkey)}.");
+            _trayIcon.ShowNotification(T("ThixFred ist bereit", "ThixFred is ready"), F("Öffne den Launcher jederzeit mit {0}.", "Open the launcher any time with {0}.", HotkeyService.Display(SettingsService.Get().Hotkey)));
         }
 
         if (!hotkeyRegistered)
         {
-            _trayIcon.ShowNotification("Tastenkürzel nicht verfügbar", "Das Tastenkürzel ließ sich nicht anmelden – bitte unter Einstellungen ein anderes wählen.", isWarning: true);
+            _trayIcon.ShowNotification(T("Tastenkürzel nicht verfügbar", "Shortcut not available"), T("Das Tastenkürzel ließ sich nicht anmelden – bitte unter Einstellungen ein anderes wählen.", "The shortcut could not be registered – please choose another one in Settings."), isWarning: true);
         }
 
         // Crashed or hung last time: say so, with the report.
@@ -175,7 +175,7 @@ public partial class App : Application
             _trayIcon?.SetUpdateAvailable(result.IsUpdateAvailable);
             if (result is { IsUpdateAvailable: true, Manifest: { } manifest } && !SettingsService.Get().InstallUpdatesAutomatically)
             {
-                _trayIcon?.ShowNotification("Update verfügbar", $"ThixFred {manifest.Version} kann installiert werden (Einstellungen › Updates).");
+                _trayIcon?.ShowNotification(T("Update verfügbar", "Update available"), F("ThixFred {0} kann installiert werden (Einstellungen › Updates).", "ThixFred {0} can be installed (Settings › Updates).", manifest.Version));
             }
         };
         UpdateCoordinator.Start();
@@ -296,7 +296,7 @@ public partial class App : Application
         var clipboard = (_launcher ?? (TopLevel?)_mainWindow)?.Clipboard;
         if (clipboard is null)
         {
-            throw new BusinessException("Die Zwischenablage ist nicht verfügbar.");
+            throw new BusinessException(T("Die Zwischenablage ist nicht verfügbar.", "The clipboard is not available."));
         }
 
         await clipboard.SetTextAsync(text);
@@ -530,6 +530,6 @@ public partial class App : Application
             return;
         }
 
-        _trayIcon?.ShowNotification("Unerwarteter Fehler", $"{e.Exception.Message} – Details im Protokoll ({AppPaths.LogDirectory}).", isWarning: true);
+        _trayIcon?.ShowNotification(T("Unerwarteter Fehler", "Unexpected error"), F("{0} – Details im Protokoll ({1}).", "{0} – details in the log ({1}).", e.Exception.Message, AppPaths.LogDirectory), isWarning: true);
     }
 }

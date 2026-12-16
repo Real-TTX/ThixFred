@@ -75,25 +75,25 @@ public static class InstallService
     {
         var isUpdate = IsInstalled;
         var wanted = (choices ?? new InstallChoices()).Over(isUpdate ? InstallerOptions.Current() : InstallerOptions.Defaults);
-        log(isUpdate ? $"Aktualisiere ThixFred in {ProgramFolder}" : $"Installiere ThixFred nach {ProgramFolder}");
+        log(isUpdate ? F("Aktualisiere ThixFred in {0}", "Updating ThixFred in {0}", ProgramFolder) : F("Installiere ThixFred nach {0}", "Installing ThixFred to {0}", ProgramFolder));
         StopRunningInstances(log);
 
         Directory.CreateDirectory(ProgramFolder);
         if (!IsInstalledExecutable(sourceExecutable))
         {
             CopyWithRetry(sourceExecutable, InstalledExecutable);
-            log("Programmdatei kopiert");
+            log(T("Programmdatei kopiert", "Program file copied"));
         }
 
         CreateShortcut(StartMenuShortcut, "Launcher für Programme, Rechnen und Befehle");
-        log("Startmenü-Eintrag angelegt");
+        log(T("Startmenü-Eintrag angelegt", "Start menu entry created"));
 
         // also an update writes them again: the autostart and the file types point at the installed file
         InstallerOptions.Apply(wanted, InstalledExecutable, log);
 
         WriteUninstallEntry();
-        log("Eintrag unter „Installierte Apps“ geschrieben");
-        log(isUpdate ? "Update abgeschlossen" : "Installation abgeschlossen");
+        log(T("Eintrag unter „Installierte Apps“ geschrieben", "Entry under “Installed apps” written"));
+        log(isUpdate ? T("Update abgeschlossen", "Update complete") : T("Installation abgeschlossen", "Installation complete"));
     }
 
     /// <summary>
@@ -103,34 +103,34 @@ public static class InstallService
     /// </summary>
     public static bool Uninstall(bool deleteUserData, Action<string> log)
     {
-        log("Entferne ThixFred");
+        log(T("Entferne ThixFred", "Removing ThixFred"));
         StopRunningInstances(log);
 
         AutostartService.RemoveEntry();
-        log("Autostart entfernt");
+        log(T("Autostart entfernt", "Autostart removed"));
         InstallerOptions.RemoveFileTypes();
 
         DeleteFile(StartMenuShortcut);
         DeleteFile(DesktopShortcut);
-        log("Verknüpfungen entfernt");
+        log(T("Verknüpfungen entfernt", "Shortcuts removed"));
         Registry.CurrentUser.DeleteSubKeyTree(UninstallKeyPath, throwOnMissingSubKey: false);
-        log("Eintrag unter „Installierte Apps“ entfernt");
+        log(T("Eintrag unter „Installierte Apps“ entfernt", "Entry under “Installed apps” removed"));
 
         if (deleteUserData)
         {
             DeleteFolder(AppPaths.DataDirectory);
-            log("Einstellungen, Skripte, Themes, Plugins und Protokolle gelöscht");
+            log(T("Einstellungen, Skripte, Themes, Plugins und Protokolle gelöscht", "Settings, scripts, themes, plugins and logs deleted"));
         }
 
         var runsFromProgramFolder = (Environment.ProcessPath ?? "").StartsWith(ProgramFolder + Path.DirectorySeparatorChar, StringComparison.OrdinalIgnoreCase);
         if (runsFromProgramFolder)
         {
-            log("Programmordner wird nach dem Schließen gelöscht");
+            log(T("Programmordner wird nach dem Schließen gelöscht", "Program folder will be deleted after closing"));
             return true;
         }
 
         DeleteFolder(ProgramFolder);
-        log("Programmordner gelöscht");
+        log(T("Programmordner gelöscht", "Program folder deleted"));
         return false;
     }
 
@@ -161,7 +161,7 @@ public static class InstallService
             return;
         }
 
-        log("Beende das laufende ThixFred");
+        log(T("Beende das laufende ThixFred", "Closing the running ThixFred"));
         if (_testLocations is null && EventWaitHandle.TryOpenExisting(ExitSignalName, out var exitSignal))
         {
             exitSignal.Set();

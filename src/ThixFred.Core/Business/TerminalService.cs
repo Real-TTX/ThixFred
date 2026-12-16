@@ -22,10 +22,10 @@ public static class TerminalService
     {
         TerminalChoice.WindowsTerminal => "Windows Terminal",
         TerminalChoice.PowerShell => "PowerShell",
-        TerminalChoice.CommandPrompt => "Eingabeaufforderung (cmd)",
+        TerminalChoice.CommandPrompt => T("Eingabeaufforderung (cmd)", "Command Prompt (cmd)"),
         TerminalChoice.MacTerminal => "Terminal",
         TerminalChoice.ITerm => "iTerm",
-        _ => OperatingSystem.IsMacOS() ? "Automatisch (Terminal)" : "Automatisch (Windows Terminal, sonst PowerShell)",
+        _ => OperatingSystem.IsMacOS() ? T("Automatisch (Terminal)", "Automatic (Terminal)") : T("Automatisch (Windows Terminal, sonst PowerShell)", "Automatic (Windows Terminal, else PowerShell)"),
     };
 
     /// <summary>Runs <paramref name="command"/> in the chosen terminal; <paramref name="asAdministrator"/> on Windows with elevation.</summary>
@@ -34,7 +34,7 @@ public static class TerminalService
         var text = command.Trim();
         if (text.Length == 0)
         {
-            throw new BusinessException("Bitte einen Befehl nach „>“ eingeben, z. B. >ping heise.de");
+            throw new BusinessException(T("Bitte einen Befehl nach „>“ eingeben, z. B. >ping heise.de", "Please enter a command after “>”, e.g. >ping heise.de"));
         }
 
         UsageService.RememberCommand(text);
@@ -53,7 +53,7 @@ public static class TerminalService
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException)
         {
             Log.Warning($"Terminal could not start ({exception.Message})");
-            throw new BusinessException($"Das Terminal ließ sich nicht starten: {exception.Message}");
+            throw new BusinessException(F("Das Terminal ließ sich nicht starten: {0}", "The terminal could not be started: {0}", exception.Message));
         }
     }
 

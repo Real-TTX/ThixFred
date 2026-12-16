@@ -47,7 +47,7 @@ public static class AccessPolicy
     {
         if (IsConfigurationLocked)
         {
-            throw new BusinessException("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).");
+            throw new BusinessException(T("Die Einstellungen wurden von einem Administrator gesperrt (Richtlinie LockConfiguration).", "The settings were locked by an administrator (policy LockConfiguration)."));
         }
     }
 
@@ -55,7 +55,7 @@ public static class AccessPolicy
     {
         if (IsCloudDisabled)
         {
-            throw new BusinessException("Die Cloud-Synchronisierung wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).");
+            throw new BusinessException(T("Die Cloud-Synchronisierung wurde von einem Administrator deaktiviert (Richtlinie DisableCloud).", "Cloud sync was turned off by an administrator (policy DisableCloud)."));
         }
     }
 
@@ -63,7 +63,7 @@ public static class AccessPolicy
     {
         if (AreUpdatesDisabled)
         {
-            throw new BusinessException("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).");
+            throw new BusinessException(T("Updates wurden von einem Administrator deaktiviert (Richtlinie DisableUpdates).", "Updates were turned off by an administrator (policy DisableUpdates)."));
         }
     }
 
@@ -71,7 +71,7 @@ public static class AccessPolicy
     {
         if (AreScriptsDisabled)
         {
-            throw new BusinessException("Plugins und Skripte wurden von einem Administrator deaktiviert (Richtlinie DisableScripts).");
+            throw new BusinessException(T("Plugins und Skripte wurden von einem Administrator deaktiviert (Richtlinie DisableScripts).", "Plugins and scripts were turned off by an administrator (policy DisableScripts)."));
         }
     }
 
@@ -79,7 +79,7 @@ public static class AccessPolicy
     {
         if (IsStoreDisabled)
         {
-            throw new BusinessException("Der Store wurde von einem Administrator deaktiviert (Richtlinie DisableStore).");
+            throw new BusinessException(T("Der Store wurde von einem Administrator deaktiviert (Richtlinie DisableStore).", "The store was turned off by an administrator (policy DisableStore)."));
         }
     }
 

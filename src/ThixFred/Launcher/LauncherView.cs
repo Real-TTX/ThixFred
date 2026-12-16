@@ -23,7 +23,7 @@ public sealed class LauncherView : Border
 {
     public const int MaxRows = 20;
 
-    public const string DefaultWatermark = "ThixFred – Programme, Rechnen, >Befehle …";
+    public static string DefaultWatermark => T("ThixFred – Programme, Rechnen, >Befehle …", "ThixFred – programs, math, >commands …");
 
     private const double TerminalHeight = 360;
 
@@ -61,7 +61,7 @@ public sealed class LauncherView : Border
             Background = Brushes.Transparent,
             MinHeight = 0,
         };
-        AutomationProperties.SetName(_search, "Suche");
+        AutomationProperties.SetName(_search, T("Suche", "Search"));
         _keyHint = new TextBlock { VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(12, 0, 6, 0), FontSize = 12 };
 
         var searchLine = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
@@ -85,7 +85,7 @@ public sealed class LauncherView : Border
 
         // the integrated terminal: its output, monospaced, scrolled to the end while it grows
         _terminalText = new SelectableTextBlock { TextWrapping = TextWrapping.Wrap, FontFamily = new FontFamily("Cascadia Mono, Consolas, Menlo, monospace"), FontSize = 12.5 };
-        AutomationProperties.SetName(_terminalText, "Ausgabe");
+        AutomationProperties.SetName(_terminalText, T("Ausgabe", "Output"));
         _terminalScroll = new ScrollViewer { MaxHeight = TerminalHeight, Content = _terminalText, HorizontalScrollBarVisibility = Avalonia.Controls.Primitives.ScrollBarVisibility.Disabled };
         _terminalPanel = new Border { Padding = new Thickness(10, 4, 6, 4), Child = _terminalScroll, IsVisible = false };
 
@@ -277,7 +277,7 @@ public sealed class LauncherView : Border
     public void ShowTerminal(string output, string hint)
     {
         var followsEnd = !_terminalPanel.IsVisible || _terminalScroll.Offset.Y >= _terminalScroll.Extent.Height - _terminalScroll.Viewport.Height - 4;
-        _terminalText.Text = output.Length > 0 ? output.TrimEnd('\n') : "Noch keine Ausgabe.";
+        _terminalText.Text = output.Length > 0 ? output.TrimEnd('\n') : T("Noch keine Ausgabe.", "No output yet.");
         _terminalText.Opacity = output.Length > 0 ? 1 : 0.6;
         _terminalHint = hint;
         _terminalPanel.IsVisible = true;
@@ -322,7 +322,7 @@ public sealed class LauncherView : Border
         }
         else if (_messagePanel.IsVisible)
         {
-            _footer.Text = "Esc zurück · " + (OperatingSystem.IsMacOS() ? "⌘C" : "Strg+C") + " kopiert";
+            _footer.Text = F("Esc zurück · {0} kopiert", "Esc back · {0} copies", OperatingSystem.IsMacOS() ? "⌘C" : T("Strg+C", "Ctrl+C"));
         }
         else if (Selected is { } selected)
         {
@@ -334,14 +334,14 @@ public sealed class LauncherView : Border
 
             if (selected.Autocomplete is not null)
             {
-                parts.Add("⇥ Vervollständigen");
+                parts.Add(T("⇥ Vervollständigen", "⇥ Complete"));
             }
 
             _footer.Text = string.Join("   ", parts);
         }
     }
 
-    private static string? ShortcutFor(int index) => index < 9 ? (OperatingSystem.IsMacOS() ? $"⌘{index + 1}" : $"Strg+{index + 1}") : null;
+    private static string? ShortcutFor(int index) => index < 9 ? (OperatingSystem.IsMacOS() ? $"⌘{index + 1}" : F("Strg+{0}", "Ctrl+{0}", index + 1)) : null;
 
     internal static IBrush Brush(string color) => Color.TryParse(color, out var parsed) ? new SolidColorBrush(parsed) : Brushes.Transparent;
 

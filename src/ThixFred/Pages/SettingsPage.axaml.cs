@@ -33,6 +33,8 @@ public partial class SettingsPage : UserControl
     public SettingsPage()
     {
         InitializeComponent();
+        PolicyHelpText.Text = T("Administratoren können ThixFred per Richtlinie einschränken (LockConfiguration, DisableCloud, DisableUpdates, DisableScripts, DisableStore) – unter Windows in HKLM\\SOFTWARE\\Policies\\ThixFred, unter macOS per Konfigurationsprofil info.schmoldt.thixfred.",
+            "Administrators can restrict ThixFred by policy (LockConfiguration, DisableCloud, DisableUpdates, DisableScripts, DisableStore) – on Windows in HKLM\\SOFTWARE\\Policies\\ThixFred, on macOS with the configuration profile info.schmoldt.thixfred.");
         TerminalChoiceBox.ItemsSource = TerminalService.Choices.Select(TerminalService.DisplayName).ToList();
         StoreAppsRow.IsVisible = OperatingSystem.IsWindows();
 
@@ -41,7 +43,7 @@ public partial class SettingsPage : UserControl
             SettingsService.SetHotkey(text);
             if (!App.Instance.RegisterHotkey())
             {
-                throw new BusinessException("Das Tastenkürzel ist schon von einer anderen App belegt.", nameof(AppSettings.Hotkey));
+                throw new BusinessException(T("Das Tastenkürzel ist schon von einer anderen App belegt.", "This shortcut is already taken by another app."), nameof(AppSettings.Hotkey));
             }
         });
         AutostartSwitch.IsCheckedChanged += (_, _) => Apply(() =>
@@ -133,7 +135,7 @@ public partial class SettingsPage : UserControl
 
             var themes = ThemeService.List();
             _themeIds = [LauncherTheme.SystemId, .. themes.Select(theme => theme.Id)];
-            LauncherThemeChoice.ItemsSource = new[] { "Wie das System" }.Concat(themes.Select(theme => theme.Name)).ToList();
+            LauncherThemeChoice.ItemsSource = new[] { T("Wie das System", "Like the system") }.Concat(themes.Select(theme => theme.Name)).ToList();
             LauncherThemeChoice.SelectedIndex = Math.Max(0, _themeIds.IndexOf(settings.LauncherThemeId));
 
             MaxResultsBox.Value = settings.MaxResults;
@@ -163,9 +165,9 @@ public partial class SettingsPage : UserControl
             InstalledVersionText.Text = MatVersion.Value(AppInfo.Version, AppInfo.Channel);
             ChannelText.Text = AppInfo.Channel switch
             {
-                "release" => "Release (Branch main)",
-                "nightly" => "Nightly (Branch dev)",
-                _ => "Lokaler Build – keine Updates",
+                "release" => T("Release (Branch main)", "Release (branch main)"),
+                "nightly" => T("Nightly (Branch dev)", "Nightly (branch dev)"),
+                _ => T("Lokaler Build – keine Updates", "Local build – no updates"),
             };
             LastCheckText.Text = UpdateService.LastCheck is { } last ? Ui.FormatDateTime(last) : "–";
             CheckUpdateButton.IsEnabled = UpdateService.CanUpdate;
@@ -192,7 +194,7 @@ public partial class SettingsPage : UserControl
         CloudLogin.IsEnabled = !AccessPolicy.IsCloudDisabled;
         if (AccessPolicy.IsCloudDisabled)
         {
-            CloudMessage.Show("Von deiner Organisation festgelegt: die Cloud-Synchronisierung ist ausgeschaltet (Richtlinie DisableCloud).", InfoSeverity.Warning);
+            CloudMessage.Show(T("Von deiner Organisation festgelegt: die Cloud-Synchronisierung ist ausgeschaltet (Richtlinie DisableCloud).", "Set by your organization: cloud sync is turned off (policy DisableCloud)."), InfoSeverity.Warning);
         }
         else if (status.State == CloudState.SignedOut)
         {
@@ -292,7 +294,7 @@ public partial class SettingsPage : UserControl
             if (await SyncService.ConnectInBrowserAsync(ServerUrlBox.Text ?? "", DeviceNameBox.Text ?? "", start => Ui.Post(() => ShowBrowserCode(start)),
                     Ui.OpenExternal, _browserSignIn.Token))
             {
-                CloudMessage.Show("Verbunden. Deine Einstellungen, Themes und Skripte werden jetzt mit der Cloud abgeglichen.", InfoSeverity.Success);
+                CloudMessage.Show(T("Verbunden. Deine Einstellungen, Themes und Skripte werden jetzt mit der Cloud abgeglichen.", "Connected. Your settings, themes and scripts are now synced with the cloud."), InfoSeverity.Success);
             }
         }
         catch (BusinessException exception)
@@ -368,7 +370,7 @@ public partial class SettingsPage : UserControl
             FormErrors.ShowError(this, null, "");
             await SyncService.ConnectAsync(ServerUrlBox.Text ?? "", UserNameBox.Text ?? "", PasswordBox.Text ?? "", DeviceNameBox.Text ?? "");
             PasswordBox.Text = "";
-            CloudMessage.Show("Verbunden. Deine Einstellungen, Themes und Skripte werden jetzt mit der Cloud abgeglichen.", InfoSeverity.Success);
+            CloudMessage.Show(T("Verbunden. Deine Einstellungen, Themes und Skripte werden jetzt mit der Cloud abgeglichen.", "Connected. Your settings, themes and scripts are now synced with the cloud."), InfoSeverity.Success);
         }
         catch (BusinessException exception)
         {
@@ -390,15 +392,15 @@ public partial class SettingsPage : UserControl
 
     private async void OnDisconnectClick(object? sender, RoutedEventArgs e)
     {
-        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Von der Cloud abmelden?",
-                "Dieser Computer wird aus deinem Cloud-Konto entfernt und gleicht nicht mehr ab. Was auf diesem Computer eingerichtet ist, bleibt.",
-                "Abmelden", isDestructive: true))
+        if (!await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Von der Cloud abmelden?", "Sign out of the cloud?"),
+                T("Dieser Computer wird aus deinem Cloud-Konto entfernt und gleicht nicht mehr ab. Was auf diesem Computer eingerichtet ist, bleibt.", "This computer is removed from your cloud account and stops syncing. What is set up on this computer stays."),
+                T("Abmelden", "Sign out"), isDestructive: true))
         {
             return;
         }
 
         await SyncService.DisconnectAsync();
-        CloudMessage.Show("Abgemeldet.", InfoSeverity.Info);
+        CloudMessage.Show(T("Abgemeldet.", "Signed out."), InfoSeverity.Info);
         LoadCloud();
     }
 
@@ -445,7 +447,7 @@ public partial class SettingsPage : UserControl
         }
         catch (Exception exception) when (exception is BusinessException or HttpRequestException or IOException)
         {
-            UpdateMessage.Show($"Das Update ist fehlgeschlagen: {exception.Message}", InfoSeverity.Error);
+            UpdateMessage.Show(F("Das Update ist fehlgeschlagen: {0}", "The update failed: {0}", exception.Message), InfoSeverity.Error);
             InstallUpdateButton.IsEnabled = CheckUpdateButton.IsEnabled = true;
             UpdateProgress.IsVisible = false;
         }
@@ -455,8 +457,8 @@ public partial class SettingsPage : UserControl
 
     /// <summary>The time and size of the program index.</summary>
     private void LoadIndex() => IndexRow.Description = AppIndex.LastScan is { } last
-        ? $"{AppIndex.Entries.Count} Programme und Einstellungen gefunden, zuletzt eingelesen {Ui.FormatDateTime(last)}."
-        : $"{AppIndex.Entries.Count} Programme – werden gerade eingelesen …";
+        ? F("{0} Programme und Einstellungen gefunden, zuletzt eingelesen {1}.", "{0} programs and settings found, last scanned {1}.", AppIndex.Entries.Count, Ui.FormatDateTime(last))
+        : F("{0} Programme – werden gerade eingelesen …", "{0} programs – scanning …", AppIndex.Entries.Count);
 
     /// <summary>The extra folders, each with its button to remove it.</summary>
     private void LoadFolders(AppSettings settings, bool locked)
@@ -465,7 +467,7 @@ public partial class SettingsPage : UserControl
         NoFoldersText.IsVisible = settings.ExtraAppFolders.Count == 0;
         foreach (var folder in settings.ExtraAppFolders)
         {
-            var remove = Ui.Button("trash", "Entfernen", "MatButton.Ghost", () => Apply(() => SettingsService.RemoveAppFolder(folder)));
+            var remove = Ui.Button("trash", T("Entfernen", "Remove"), "MatButton.Ghost", () => Apply(() => SettingsService.RemoveAppFolder(folder)));
             remove.IsEnabled = !locked;
             var row = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*,Auto") };
             row.Children.Add(new MatIcon { Icon = "folder", Size = 16, Margin = new Avalonia.Thickness(0, 0, 10, 0), VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
@@ -485,7 +487,7 @@ public partial class SettingsPage : UserControl
             return;
         }
 
-        var folders = await storage.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions { Title = "Ordner mit Programmen", AllowMultiple = false });
+        var folders = await storage.OpenFolderPickerAsync(new Avalonia.Platform.Storage.FolderPickerOpenOptions { Title = T("Ordner mit Programmen", "Folder with programs"), AllowMultiple = false });
         if (folders.FirstOrDefault() is { } picked && Avalonia.Platform.Storage.StorageProviderExtensions.TryGetLocalPath(picked) is { } path)
         {
             Apply(() => SettingsService.AddAppFolder(path));
@@ -495,15 +497,15 @@ public partial class SettingsPage : UserControl
     private void OnReindexClick(object? sender, RoutedEventArgs e)
     {
         _ = AppIndex.Rescan();
-        IndexRow.Description = "Wird eingelesen …";
+        IndexRow.Description = T("Wird eingelesen …", "Scanning …");
     }
 
     private async void OnForgetClick(object? sender, RoutedEventArgs e)
     {
-        if (await ConfirmDialog.AskAsync(Ui.WindowOf(this), "Gelerntes vergessen?", "Die Reihenfolge der Ergebnisse beginnt wieder von vorn; die zuletzt ausgeführten Befehle werden vergessen.", "Vergessen", isDestructive: true))
+        if (await ConfirmDialog.AskAsync(Ui.WindowOf(this), T("Gelerntes vergessen?", "Forget what was learned?"), T("Die Reihenfolge der Ergebnisse beginnt wieder von vorn; die zuletzt ausgeführten Befehle werden vergessen.", "The order of results starts over; the recently run commands are forgotten."), T("Vergessen", "Forget"), isDestructive: true))
         {
             UsageService.Clear();
-            PageMessage.Show("Vergessen.", InfoSeverity.Success);
+            PageMessage.Show(T("Vergessen.", "Forgotten."), InfoSeverity.Success);
         }
     }
 
@@ -512,7 +514,7 @@ public partial class SettingsPage : UserControl
     private void OnStoreUrlSaveClick(object? sender, RoutedEventArgs e) => Apply(() =>
     {
         SettingsService.Update(settings => settings with { StoreUrl = (StoreUrlBox.Text ?? "").Trim() });
-        PageMessage.Show("Übernommen. Der Store lädt beim nächsten Öffnen von dort.", InfoSeverity.Success);
+        PageMessage.Show(T("Übernommen. Der Store lädt beim nächsten Öffnen von dort.", "Applied. The store loads from there the next time it opens."), InfoSeverity.Success);
     });
 
     private void OnOpenPluginFolderClick(object? sender, RoutedEventArgs e)

@@ -46,7 +46,7 @@ public static class ProcessService
     {
         if (processId == Environment.ProcessId)
         {
-            throw new BusinessException("ThixFred beendet sich über „ThixFred beenden“.");
+            throw new BusinessException(T("ThixFred beendet sich über „ThixFred beenden“.", "ThixFred quits with “Quit ThixFred”."));
         }
 
         _cache = (DateTime.MinValue, []);
@@ -60,7 +60,7 @@ public static class ProcessService
         {
             if (!MacRunningApps.End(processId, force))
             {
-                throw new BusinessException("Das Programm läuft nicht mehr.");
+                throw new BusinessException(T("Das Programm läuft nicht mehr.", "The program is no longer running."));
             }
 
             return;
@@ -75,22 +75,22 @@ public static class ProcessService
             }
             else if (!process.CloseMainWindow())
             {
-                throw new BusinessException($"{process.ProcessName} lässt sich nicht schließen – mit Umschalt+Enter sofort beenden.");
+                throw new BusinessException(F("{0} lässt sich nicht schließen – mit Umschalt+Enter sofort beenden.", "{0} cannot be closed – Shift+Enter quits it at once.", process.ProcessName));
             }
 
             Log.Info($"Process {processId} {(force ? "killed" : "asked to close")}");
         }
         catch (ArgumentException)
         {
-            throw new BusinessException("Das Programm läuft nicht mehr.");
+            throw new BusinessException(T("Das Programm läuft nicht mehr.", "The program is no longer running."));
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            throw new BusinessException("Dieses Programm darf ThixFred nicht beenden (es läuft mit Administratorrechten).");
+            throw new BusinessException(T("Dieses Programm darf ThixFred nicht beenden (es läuft mit Administratorrechten).", "ThixFred may not quit this program (it runs with administrator rights)."));
         }
         catch (InvalidOperationException)
         {
-            throw new BusinessException("Das Programm läuft nicht mehr.");
+            throw new BusinessException(T("Das Programm läuft nicht mehr.", "The program is no longer running."));
         }
     }
 

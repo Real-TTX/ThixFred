@@ -11,7 +11,8 @@ the launcher, a store of plugins and themes, and the **MatCloud** (the cloud of 
 repository `../MatCloud`, port 4950; ThixFred uses its *general sync*, app id `fred`) for the configuration. Tray / menu bar,
 autostart, Windows setup, macOS app bundle, OTA updates with optional full auto update.
 **It must be efficient (owner's requirement): the launcher is built once and only shown/hidden, the search runs in memory on
-every key, nothing on that path touches disk or network.** UI language German; code, comments and identifiers English.
+every key, nothing on that path touches disk or network.** UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting
+Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English.
 
 Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign, copied), no database (JSON files),
 no image library (icons: the shell / sips + an own PNG writer). The desktop app follows MatDesign's rules DESK, TRAY and SETUP.
@@ -25,7 +26,7 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
   Windows the store plugins really run), and the **UI rendered headless** (`UiTests`: launcher keyboard flows, list and edit
   pages; `THIXFRED_SCREENSHOTS=<folder>` keeps screenshots – look at them). `TestData` isolates every test: own data folder,
   token store in memory, no policies, no icons, the sample program index, no process ends, nothing starts (`Shell.StartForTests`).
-- **Snapshots:** `dotnet run --project src/ThixFred -- --snapshot docs/images` draws every window headless (light and dark, 1x):
+- **Snapshots:** `dotnet run --project src/ThixFred -- --snapshot docs/images [--language en]` draws every window headless (light and dark, 1x):
   `launcher-{search,calc,terminal,console,kill,recent}`, `launcher-theme-<id>`, `main-{plugins,script,store,themes,theme-edit,websearches,
   settings,search,cloud,cloud-code,about}`, `setup-*` (Windows), `toast`, `tray-icon-{windows,macos}`. Temporary data folder with
   `SampleData` (programs without files, two scripts, a store plugin, a theme), pinned clock/version/computer, no icons, no
@@ -37,8 +38,19 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 - Store: `node tools/store-build.js <folder>` builds `store/` into `store.json` + packages (deterministic zips, SHA-256).
 - **MatDesktop** (`src/ThixFred/MatDesktop/`) and **the MatCloud contract** (`src/ThixFred.Core/MatCloud/`) are COPIES: never edit
   them here (tests hold them to their `matdesktop.version` / `matcloud.version`). MatDesktop: copy again from MatDesign
-  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.5.1); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
+  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.6.1); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
   The menu of the program on macOS (MatAppMenu: `DisableDefaultApplicationMenuItems = true` in the `MacOSPlatformOptions` of `Program.BuildAvaloniaApp` – not `UseMatAppMenu()`, which those options would undo – and `MatAppMenu.Install` in `App.Initialize`): „Über ThixFred“ opens the About page, „Einstellungen …“ (⌘,) the settings page of the settings window (`App.RunCommand(AppCommand.About / Settings)`, as the tray does); „ThixFred beenden“ (⌘Q) = `ExitApplication`, the tray's Beenden.
+- **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Programme", "{0} programs", n)`
+  in `src/ThixFred` (global static using of `MatDesktop.MatLanguage`), the same in `src/ThixFred.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML.
+  `App.ApplyLanguage` (in `App.Initialize`, from `AppSettings.Language`; `App.LanguageForTests` first) sets the cultures of the process; `Program.Main`
+  starts with `MatRestart.WaitForPrevious`. **What a person types is data in both languages:** plugin and web search keywords, the keywords of the
+  system and ThixFred commands and of the Windows settings pages (`SearchService`, `WindowsApps`: they hold the German AND the English name, so
+  "herunterfahren" and "shut down" find the command whatever the program speaks), the kill aliases, `HotkeyService.Parse`. Data stays as it is:
+  store items, themes (also the built-in names), web searches, scripts and their headers, the sample store listings, problem reports, the
+  .lnk description, the setup's command-line errors (console, for an administrator). macOS app names: German only when the program speaks German
+  (`MacApps`). Never change the German text of a pair without the tests (they read German: `GermanTexts` pins it;
+  `THIXFRED_TEST_SYSTEM_CULTURE=en-US` plays an English CI runner – run the tests once with it before a push); `LanguageTests` opens every page, tab
+  and edit page, the launcher in its states and the setup in English and fails for a German word. The self test runs in German.
 - ThixFred is `CloudApps.Fred` ("fred") in MatCloud since MatCloud.Contract 1.1.0; an older MatCloud refuses its devices ("unknown app").
 - `THIXFRED_CLOUD_URL` / `_USER` / `_PASSWORD` enable `CloudEndToEndTests` (two computers against a real MatCloud, e.g. the local
   stack, an account with a password).
@@ -116,7 +128,7 @@ src/ThixFred            (Avalonia app)
                         HotkeyRecorder
   Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow; the switches autostart, "tray", shortcut, updates and the file
                         types from installer.json), ConfirmDialog, ProblemReportDialog
-  MatDesktop/           COPY of MatDesign's desktop toolkit (0.5.1, never edited here)
+  MatDesktop/           COPY of MatDesign's desktop toolkit (0.6.1, never edited here)
 store/                  the store's sources: plugins/<id>/plugin.json + scripts, themes/<id>.json (README there: the format)
 tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
 ```

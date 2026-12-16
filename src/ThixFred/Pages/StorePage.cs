@@ -15,8 +15,8 @@ namespace ThixFred.Pages;
 /// </summary>
 public sealed class StorePage : UserControl, IRefreshable, ISearchable
 {
-    private static readonly string[] Filters = ["Alles", "Plugins", "Themes", "Installiert", "Updates verfügbar"];
-    private static readonly string[] Sortings = ["Name", "Zuletzt aktualisiert"];
+    private static string[] Filters => [T("Alles", "All"), "Plugins", "Themes", T("Installiert", "Installed"), T("Updates verfügbar", "Updates available")];
+    private static string[] Sortings => ["Name", T("Zuletzt aktualisiert", "Last updated")];
 
     private readonly MainWindow _window;
     private readonly ListLayout _layout;
@@ -26,12 +26,12 @@ public sealed class StorePage : UserControl, IRefreshable, ISearchable
     public StorePage(MainWindow window)
     {
         _window = window;
-        var toolbar = new ListToolbar("Store durchsuchen", Filters, Sortings);
-        var list = new EntityList("Nichts gefunden.");
-        _layout = new ListLayout("Store", "Plugins und Themes für ThixFred. Jedes Paket wird vor der Installation geprüft (Prüfsumme); mit der Cloud kommt es auch auf deine anderen Computer.", toolbar, list, "store");
+        var toolbar = new ListToolbar(T("Store durchsuchen", "Search the store"), Filters, Sortings);
+        var list = new EntityList(T("Nichts gefunden.", "Nothing found."));
+        _layout = new ListLayout("Store", T("Plugins und Themes für ThixFred. Jedes Paket wird vor der Installation geprüft (Prüfsumme); mit der Cloud kommt es auch auf deine anderen Computer.", "Plugins and themes for ThixFred. Every package is checked before it is installed (checksum); with the cloud it also comes to your other computers."), toolbar, list, "store");
         _layout.AddActions(
-            Ui.Button("refresh", "Aktualisieren", click: () => _ = LoadAsync(refresh: true)),
-            Ui.Button("plug", "Installierte Plugins", click: () => _window.ShowOn(AppCommand.Plugins)));
+            Ui.Button("refresh", T("Aktualisieren", "Refresh"), click: () => _ = LoadAsync(refresh: true)),
+            Ui.Button("plug", T("Installierte Plugins", "Installed plugins"), click: () => _window.ShowOn(AppCommand.Plugins)));
         toolbar.Changed += (_, _) => Show();
         list.Opened += (_, id) =>
         {
@@ -78,7 +78,7 @@ public sealed class StorePage : UserControl, IRefreshable, ISearchable
         _isLoading = true;
         try
         {
-            _layout.Message.Show("Lade den Store …", InfoSeverity.Info);
+            _layout.Message.Show(T("Lade den Store …", "Loading the store …"), InfoSeverity.Info);
             _listings = await StoreService.LoadAsync(refresh);
             _layout.Message.Hide();
         }
@@ -123,11 +123,11 @@ public sealed class StorePage : UserControl, IRefreshable, ISearchable
 
         if (listing.HasUpdate)
         {
-            badges.Add($"Update (installiert: v{listing.InstalledVersion})");
+            badges.Add(F("Update (installiert: v{0})", "Update (installed: v{0})", listing.InstalledVersion));
         }
         else if (listing.IsInstalled)
         {
-            badges.Add("installiert");
+            badges.Add(T("installiert", "installed"));
         }
 
         return new EntityRow(item.Id, item.Kind == StoreItemKind.Theme ? "palette" : item.Icon, item.Name, item.Description)
@@ -143,16 +143,16 @@ public sealed class StorePage : UserControl, IRefreshable, ISearchable
     {
         if (!listing.IsSupported)
         {
-            return Ui.Text("Nicht für dieses System", "MatText.Faint", wrap: false);
+            return Ui.Text(T("Nicht für dieses System", "Not for this system"), "MatText.Faint", wrap: false);
         }
 
         if (listing.IsInstalled && !listing.HasUpdate)
         {
-            return new Controls.IconLabel { Icon = "check", Text = "Installiert" };
+            return new Controls.IconLabel { Icon = "check", Text = T("Installiert", "Installed") };
         }
 
         Button? button = null;
-        button = Ui.Button("download", listing.HasUpdate ? "Aktualisieren" : "Installieren", listing.HasUpdate ? "MatButton.Primary" : null, async () =>
+        button = Ui.Button("download", listing.HasUpdate ? T("Aktualisieren", "Update") : T("Installieren", "Install"), listing.HasUpdate ? "MatButton.Primary" : null, async () =>
         {
             button!.IsEnabled = false;
             try
@@ -184,25 +184,25 @@ public sealed class StoreItemPage : UserControl
         var layout = new EditLayout(item.Name, item.Description);
         var overview = new StackPanel { Spacing = 10, MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
         overview.Children.Add(Ui.Text(item.Kind == StoreItemKind.Theme
-            ? "Ein Theme ändert das Aussehen des Launchers. Nach der Installation unter Themes auswählen."
+            ? T("Ein Theme ändert das Aussehen des Launchers. Nach der Installation unter Themes auswählen.", "A theme changes how the launcher looks. After installing, choose it under Themes.")
             : item.Keyword.Length > 0
-                ? $"Tippe im Launcher „{item.Keyword}“ und dahinter, was das Plugin bekommt."
-                : "Das Plugin antwortet auf jede Suche."));
-        overview.Children.Add(Ui.Text("Plugins führen Skripte auf deinem Computer aus. Installiere nur, was du verstehst oder wem du vertraust.", "MatText.Muted"));
-        layout.AddTab("Übersicht", overview);
+                ? F("Tippe im Launcher „{0}“ und dahinter, was das Plugin bekommt.", "In the launcher, type “{0}” followed by what the plugin gets.", item.Keyword)
+                : T("Das Plugin antwortet auf jede Suche.", "The plugin answers every search.")));
+        overview.Children.Add(Ui.Text(T("Plugins führen Skripte auf deinem Computer aus. Installiere nur, was du verstehst oder wem du vertraust.", "Plugins run scripts on your computer. Only install what you understand or whom you trust."), "MatText.Muted"));
+        layout.AddTab(T("Übersicht", "Overview"), overview);
 
         var facts = new Grid { ColumnDefinitions = new ColumnDefinitions("Auto,*"), MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
         var row = 0;
         foreach (var (label, value) in new[]
                  {
-                     ("Art", item.Kind == StoreItemKind.Theme ? "Theme" : "Plugin"),
+                     (T("Art", "Type"), item.Kind == StoreItemKind.Theme ? "Theme" : "Plugin"),
                      ("Version", item.Version),
-                     ("Installiert", listing.InstalledVersion ?? "nein"),
-                     ("Autor", item.Author),
-                     ("Systeme", item.Platforms.Count == 0 ? "Windows und macOS" : string.Join(", ", item.Platforms)),
-                     ("Aktualisiert", item.UpdatedAt == default ? "" : Ui.FormatDateTime(item.UpdatedAt)),
-                     ("Prüfsumme (SHA-256)", item.Sha256),
-                     ("Webseite", item.Homepage),
+                     (T("Installiert", "Installed"), listing.InstalledVersion ?? T("nein", "no")),
+                     (T("Autor", "Author"), item.Author),
+                     (T("Systeme", "Systems"), item.Platforms.Count == 0 ? T("Windows und macOS", "Windows and macOS") : string.Join(", ", item.Platforms)),
+                     (T("Aktualisiert", "Updated"), item.UpdatedAt == default ? "" : Ui.FormatDateTime(item.UpdatedAt)),
+                     (T("Prüfsumme (SHA-256)", "Checksum (SHA-256)"), item.Sha256),
+                     (T("Webseite", "Website"), item.Homepage),
                  })
         {
             if (value.Length == 0)
@@ -229,12 +229,12 @@ public sealed class StoreItemPage : UserControl
             layout.Actions.Children.Add(install);
         }
 
-        layout.AddAction("back", "Zurück", window.GoBack);
+        layout.AddAction("back", T("Zurück", "Back"), window.GoBack);
         if (listing.IsInstalled)
         {
-            layout.AddAction("trash", "Entfernen", async () =>
+            layout.AddAction("trash", T("Entfernen", "Remove"), async () =>
             {
-                if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), $"{item.Name} entfernen?", "Es wird von diesem Computer entfernt – mit der Cloud auch von deinen anderen.", "Entfernen", isDestructive: true))
+                if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), F("{0} entfernen?", "Remove {0}?", item.Name), T("Es wird von diesem Computer entfernt – mit der Cloud auch von deinen anderen.", "It is removed from this computer – with the cloud, also from your others."), T("Entfernen", "Remove"), isDestructive: true))
                 {
                     return;
                 }

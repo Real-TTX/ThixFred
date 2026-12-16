@@ -19,38 +19,38 @@ internal static class WindowsApps
 
     private static readonly string[] SkippedTargetExtensions = [".txt", ".chm", ".pdf", ".html", ".htm", ".rtf", ".hlp", ".ini", ".log", ".md"];
 
-    /// <summary>Pages of the settings and tools of Windows: German name, what opens, English words.</summary>
-    private static readonly (string Name, string Path, string Keywords)[] SystemEntries =
+    /// <summary>Pages of the settings and tools of Windows: German name, English name, what opens, English words.</summary>
+    private static readonly (string German, string English, string Path, string Keywords)[] SystemEntries =
     [
-        ("Einstellungen", "ms-settings:", "settings"),
-        ("Bluetooth- und andere Geräte", "ms-settings:bluetooth", "bluetooth,devices"),
-        ("WLAN", "ms-settings:network-wifi", "wifi,wlan,network"),
-        ("Netzwerk und Internet", "ms-settings:network", "network,ethernet,netzwerk"),
-        ("Anzeige", "ms-settings:display", "display,monitor,bildschirm"),
-        ("Sound", "ms-settings:sound", "sound,audio,ton"),
-        ("Benachrichtigungen", "ms-settings:notifications", "notifications"),
-        ("Energie und Akku", "ms-settings:powersleep", "power,battery,energie"),
-        ("Installierte Apps", "ms-settings:appsfeatures", "apps,programs,uninstall,deinstallieren"),
-        ("Standard-Apps", "ms-settings:defaultapps", "default apps"),
-        ("Windows Update", "ms-settings:windowsupdate", "update"),
-        ("Datum und Uhrzeit", "ms-settings:dateandtime", "date,time,zeit"),
-        ("Personalisierung", "ms-settings:personalization", "personalization,hintergrund,wallpaper"),
-        ("Drucker und Scanner", "ms-settings:printers", "printer,drucker,scanner"),
-        ("Maus", "ms-settings:mousetouchpad", "mouse,touchpad"),
-        ("Tastatur", "ms-settings:keyboard", "keyboard"),
-        ("Datenschutz und Sicherheit", "ms-settings:privacy", "privacy"),
-        ("Windows-Sicherheit", "windowsdefender:", "security,defender,antivirus"),
-        ("Systemsteuerung", "control.exe", "control panel"),
-        ("Geräte-Manager", "devmgmt.msc", "device manager"),
-        ("Datenträgerverwaltung", "diskmgmt.msc", "disk management"),
-        ("Dienste", "services.msc", "services"),
-        ("Ereignisanzeige", "eventvwr.msc", "event viewer"),
-        ("Task-Manager", "taskmgr.exe", "task manager"),
-        ("Registrierungs-Editor", "regedit.exe", "regedit,registry"),
-        ("Datei-Explorer", "explorer.exe", "explorer,files,dateien"),
-        ("Eingabeaufforderung", "cmd.exe", "cmd,command prompt"),
-        ("Netzwerkverbindungen", "ncpa.cpl", "network connections,adapter"),
-        ("Systeminformationen", "msinfo32.exe", "system information"),
+        ("Einstellungen", "Settings", "ms-settings:", "settings"),
+        ("Bluetooth- und andere Geräte", "Bluetooth & devices", "ms-settings:bluetooth", "bluetooth,devices"),
+        ("WLAN", "Wi-Fi", "ms-settings:network-wifi", "wifi,wlan,network"),
+        ("Netzwerk und Internet", "Network & internet", "ms-settings:network", "network,ethernet,netzwerk"),
+        ("Anzeige", "Display", "ms-settings:display", "display,monitor,bildschirm"),
+        ("Sound", "Sound", "ms-settings:sound", "sound,audio,ton"),
+        ("Benachrichtigungen", "Notifications", "ms-settings:notifications", "notifications"),
+        ("Energie und Akku", "Power & battery", "ms-settings:powersleep", "power,battery,energie"),
+        ("Installierte Apps", "Installed apps", "ms-settings:appsfeatures", "apps,programs,uninstall,deinstallieren"),
+        ("Standard-Apps", "Default apps", "ms-settings:defaultapps", "default apps"),
+        ("Windows Update", "Windows Update", "ms-settings:windowsupdate", "update"),
+        ("Datum und Uhrzeit", "Date & time", "ms-settings:dateandtime", "date,time,zeit"),
+        ("Personalisierung", "Personalization", "ms-settings:personalization", "personalization,hintergrund,wallpaper"),
+        ("Drucker und Scanner", "Printers & scanners", "ms-settings:printers", "printer,drucker,scanner"),
+        ("Maus", "Mouse", "ms-settings:mousetouchpad", "mouse,touchpad"),
+        ("Tastatur", "Keyboard", "ms-settings:keyboard", "keyboard"),
+        ("Datenschutz und Sicherheit", "Privacy & security", "ms-settings:privacy", "privacy"),
+        ("Windows-Sicherheit", "Windows Security", "windowsdefender:", "security,defender,antivirus"),
+        ("Systemsteuerung", "Control Panel", "control.exe", "control panel"),
+        ("Geräte-Manager", "Device Manager", "devmgmt.msc", "device manager"),
+        ("Datenträgerverwaltung", "Disk Management", "diskmgmt.msc", "disk management"),
+        ("Dienste", "Services", "services.msc", "services"),
+        ("Ereignisanzeige", "Event Viewer", "eventvwr.msc", "event viewer"),
+        ("Task-Manager", "Task Manager", "taskmgr.exe", "task manager"),
+        ("Registrierungs-Editor", "Registry Editor", "regedit.exe", "regedit,registry"),
+        ("Datei-Explorer", "File Explorer", "explorer.exe", "explorer,files,dateien"),
+        ("Eingabeaufforderung", "Command Prompt", "cmd.exe", "cmd,command prompt"),
+        ("Netzwerkverbindungen", "Network Connections", "ncpa.cpl", "network connections,adapter"),
+        ("Systeminformationen", "System Information", "msinfo32.exe", "system information"),
     ];
 
     public static IEnumerable<AppEntry> Scan(IReadOnlyList<string> extraFolders, bool includeStoreApps)
@@ -72,13 +72,14 @@ internal static class WindowsApps
             entries.AddRange(StoreApps(entries));
         }
 
+        // The name in the language of the program; in English the German name stays findable as a keyword.
         entries.AddRange(SystemEntries.Select(entry => new AppEntry
         {
-            Name = entry.Name,
+            Name = T(entry.German, entry.English),
             Path = entry.Path,
             Kind = AppEntryKind.SystemSetting,
-            Keywords = entry.Keywords,
-            Target = entry.Path.StartsWith("ms-settings:", StringComparison.Ordinal) ? "Windows-Einstellungen" : "Windows",
+            Keywords = IsGerman ? entry.Keywords : $"{entry.Keywords},{entry.German.ToLowerInvariant()}",
+            Target = entry.Path.StartsWith("ms-settings:", StringComparison.Ordinal) ? T("Windows-Einstellungen", "Windows Settings") : "Windows",
         }));
         return entries;
     }
@@ -210,7 +211,7 @@ internal static class WindowsApps
                     continue;
                 }
 
-                result.Add(new AppEntry { Name = name, Path = $@"shell:AppsFolder\{appId}", Kind = AppEntryKind.StoreApp, Target = "Microsoft Store-App" });
+                result.Add(new AppEntry { Name = name, Path = $@"shell:AppsFolder\{appId}", Kind = AppEntryKind.StoreApp, Target = T("Microsoft Store-App", "Microsoft Store app") });
             }
         }
         catch (JsonException exception)

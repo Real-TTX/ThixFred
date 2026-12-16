@@ -34,7 +34,7 @@ public static class LaunchService
         catch (Exception exception) when (exception is System.ComponentModel.Win32Exception or InvalidOperationException or IOException or UnauthorizedAccessException)
         {
             Log.Warning($"Launch of {action.Kind} failed: {exception.Message}");
-            return LaunchOutcome.Show($"Das ließ sich nicht öffnen: {exception.Message}", isError: true);
+            return LaunchOutcome.Show(F("Das ließ sich nicht öffnen: {0}", "This could not be opened: {0}", exception.Message), isError: true);
         }
     }
 
@@ -42,7 +42,7 @@ public static class LaunchService
     {
         if (Clipboard is null)
         {
-            throw new BusinessException("Die Zwischenablage ist nicht verfügbar.");
+            throw new BusinessException(T("Die Zwischenablage ist nicht verfügbar.", "The clipboard is not available."));
         }
 
         await Clipboard(text);
@@ -67,7 +67,7 @@ public static class LaunchService
                 }
                 catch (System.ComponentModel.Win32Exception exception) when (exception.NativeErrorCode == 1223)
                 {
-                    return LaunchOutcome.Show("Abgebrochen: keine Administratorrechte erteilt.");
+                    return LaunchOutcome.Show(T("Abgebrochen: keine Administratorrechte erteilt.", "Canceled: no administrator rights granted."));
                 }
 
                 return LaunchOutcome.Done;
@@ -83,14 +83,14 @@ public static class LaunchService
             case LaunchActionKind.IntegratedTerminal:
                 if (action.Target.Trim().Length == 0)
                 {
-                    throw new BusinessException("Bitte einen Befehl nach „>“ eingeben, z. B. >ping heise.de");
+                    throw new BusinessException(T("Bitte einen Befehl nach „>“ eingeben, z. B. >ping heise.de", "Please enter a command after “>”, e.g. >ping heise.de"));
                 }
 
                 return new LaunchOutcome(LaunchOutcomeKind.Terminal, Query: action.Target.Trim());
 
             case LaunchActionKind.StoreInstall:
                 var listing = (await StoreService.LoadAsync()).FirstOrDefault(listing => listing.Item.Id == action.Target)
-                    ?? throw new BusinessException("Dieses Plugin gibt es im Store nicht (mehr).");
+                    ?? throw new BusinessException(T("Dieses Plugin gibt es im Store nicht (mehr).", "This plugin is not (or no longer) in the store."));
                 await StoreService.InstallAsync(listing.Item);
                 return new LaunchOutcome(LaunchOutcomeKind.SetQuery, Query: action.Argument ?? listing.Item.Keyword);
 
@@ -113,7 +113,7 @@ public static class LaunchService
                 if (command == AppCommand.Reindex)
                 {
                     _ = AppIndex.Rescan();
-                    return LaunchOutcome.Show("Die Programme werden neu eingelesen …");
+                    return LaunchOutcome.Show(T("Die Programme werden neu eingelesen …", "Rescanning the programs …"));
                 }
 
                 return new LaunchOutcome(LaunchOutcomeKind.AppCommand, Command: command);

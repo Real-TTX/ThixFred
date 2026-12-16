@@ -32,7 +32,7 @@ public sealed class ScriptEditPage : UserControl
     private readonly ComboBox _output = new() { MinWidth = 320 };
     private readonly MatFormField _outputField;
     private readonly TextBox _body;
-    private readonly TextBox _testInput = new() { Watermark = "Was nach dem Schlüsselwort getippt wird" };
+    private readonly TextBox _testInput = new() { Watermark = T("Was nach dem Schlüsselwort getippt wird", "What is typed after the keyword") };
     private readonly SelectableTextBlock _testOutput = new() { TextWrapping = TextWrapping.Wrap };
     private readonly Border _testResult;
 
@@ -41,33 +41,33 @@ public sealed class ScriptEditPage : UserControl
         _window = window;
         _script = script;
         _isNew = script.Id.Length == 0;
-        _layout = new EditLayout(_isNew ? "Neues Skript" : script.Name,
-            "Ein Skript ist ein Plugin: Es läuft mit dem, was nach seinem Schlüsselwort getippt wird (als erstes Argument und in THIXFRED_QUERY).");
+        _layout = new EditLayout(_isNew ? T("Neues Skript", "New script") : script.Name,
+            T("Ein Skript ist ein Plugin: Es läuft mit dem, was nach seinem Schlüsselwort getippt wird (als erstes Argument und in THIXFRED_QUERY).", "A script is a plugin: it runs with what is typed after its keyword (as the first argument and in THIXFRED_QUERY)."));
 
         _name.Text = script.Name;
         _keyword.Text = script.Keyword;
         _description.Text = script.Description;
         _language.ItemsSource = ScriptService.Languages.Select(ScriptService.DisplayName).ToList();
         _language.SelectedIndex = Math.Max(0, ScriptService.Languages.ToList().IndexOf(script.Language));
-        _mode.ItemsSource = new[] { "Ausführen – Enter startet das Skript", "Filter – liefert beim Tippen die Ergebnisse" };
+        _mode.ItemsSource = new[] { T("Ausführen – Enter startet das Skript", "Run – Enter starts the script"), T("Filter – liefert beim Tippen die Ergebnisse", "Filter – delivers the results while you type") };
         _mode.SelectedIndex = Array.IndexOf(Modes, script.Mode);
-        _output.ItemsSource = new[] { "Im Launcher zeigen", "In die Zwischenablage", "In einem Terminal ausführen", "Nichts (nur ausführen)" };
+        _output.ItemsSource = new[] { T("Im Launcher zeigen", "Show in the launcher"), T("In die Zwischenablage", "To the clipboard"), T("In einem Terminal ausführen", "Run in a terminal"), T("Nichts (nur ausführen)", "Nothing (just run)") };
         _output.SelectedIndex = Math.Max(0, Array.IndexOf(Outputs, script.Output));
-        foreach (var (control, name) in new (Control, string)[] { (_name, "Name"), (_keyword, "Schlüsselwort"), (_description, "Beschreibung"), (_language, "Sprache"), (_mode, "Art"), (_output, "Ausgabe") })
+        foreach (var (control, name) in new (Control, string)[] { (_name, "Name"), (_keyword, T("Schlüsselwort", "Keyword")), (_description, T("Beschreibung", "Description")), (_language, T("Sprache", "Language")), (_mode, T("Art", "Type")), (_output, T("Ausgabe", "Output")) })
         {
             AutomationProperties.SetName(control, name);
         }
 
-        _outputField = Ui.Field("Ausgabe", _output, nameof(UserScript.Output));
+        _outputField = Ui.Field(T("Ausgabe", "Output"), _output, nameof(UserScript.Output));
         var general = new StackPanel { MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
         general.Children.Add(Ui.Field("Name", _name, nameof(UserScript.Name)));
-        general.Children.Add(Ui.Field("Schlüsselwort", _keyword, nameof(UserScript.Keyword), "Ein Wort, das du im Launcher zuerst tippst, z. B. „ip“."));
-        general.Children.Add(Ui.Field("Sprache", _language, nameof(UserScript.Language)));
-        general.Children.Add(Ui.Field("Art", _mode, nameof(UserScript.Mode),
-            "Ein Filter gibt JSON aus ({\"items\":[{\"title\",\"subtitle\",\"arg\",\"action\"}]}) oder eine Zeile je Ergebnis."));
+        general.Children.Add(Ui.Field(T("Schlüsselwort", "Keyword"), _keyword, nameof(UserScript.Keyword), T("Ein Wort, das du im Launcher zuerst tippst, z. B. „ip“.", "A word you type first in the launcher, e.g. “ip”.")));
+        general.Children.Add(Ui.Field(T("Sprache", "Language"), _language, nameof(UserScript.Language)));
+        general.Children.Add(Ui.Field(T("Art", "Type"), _mode, nameof(UserScript.Mode),
+            T("Ein Filter gibt JSON aus ({\"items\":[{\"title\",\"subtitle\",\"arg\",\"action\"}]}) oder eine Zeile je Ergebnis.", "A filter prints JSON ({\"items\":[{\"title\",\"subtitle\",\"arg\",\"action\"}]}) or one line per result.")));
         general.Children.Add(_outputField);
-        general.Children.Add(Ui.Field("Beschreibung", _description, nameof(UserScript.Description), "Eine Zeile, sie steht im Launcher unter dem Namen."));
-        _layout.AddTab("Allgemein", general);
+        general.Children.Add(Ui.Field(T("Beschreibung", "Description"), _description, nameof(UserScript.Description), T("Eine Zeile, sie steht im Launcher unter dem Namen.", "One line, shown under the name in the launcher.")));
+        _layout.AddTab(T("Allgemein", "General"), general);
 
         _body = new TextBox
         {
@@ -79,16 +79,16 @@ public sealed class ScriptEditPage : UserControl
             MaxHeight = 520,
         };
         _body.Use(TextBox.FontFamilyProperty, "Mat.Mono");
-        AutomationProperties.SetName(_body, "Skript");
-        _layout.AddTab("Skript", Ui.Field("Skript", _body, nameof(UserScript.Body), "Der Kopf mit Name, Schlüsselwort und Art wird beim Speichern davor geschrieben."));
+        AutomationProperties.SetName(_body, T("Skript", "Script"));
+        _layout.AddTab(T("Skript", "Script"), Ui.Field(T("Skript", "Script"), _body, nameof(UserScript.Body), T("Der Kopf mit Name, Schlüsselwort und Art wird beim Speichern davor geschrieben.", "The header with name, keyword and type is written before it when saving.")));
 
         _testResult = new Border { Child = _testOutput, IsVisible = false, Margin = new Thickness(0, 12, 0, 0) }.Themed("MatCard");
         _testOutput.Use(SelectableTextBlock.FontFamilyProperty, "Mat.Mono");
         var test = new StackPanel { MaxWidth = 640, HorizontalAlignment = HorizontalAlignment.Left };
-        test.Children.Add(Ui.Field("Eingabe", _testInput, hint: "Das gespeicherte Skript läuft mit diesem Text – erst speichern, dann testen."));
-        test.Children.Add(new ActionBar { Children = { Ui.Button("play", "Testen", click: () => _ = TestAsync()) } });
+        test.Children.Add(Ui.Field(T("Eingabe", "Input"), _testInput, hint: T("Das gespeicherte Skript läuft mit diesem Text – erst speichern, dann testen.", "The saved script runs with this text – save first, then test.")));
+        test.Children.Add(new ActionBar { Children = { Ui.Button("play", T("Testen", "Test"), click: () => _ = TestAsync()) } });
         test.Children.Add(_testResult);
-        _layout.AddTab("Testen", test);
+        _layout.AddTab(T("Testen", "Test"), test);
 
         _mode.SelectionChanged += (_, _) => _outputField.IsVisible = Modes[Math.Max(0, _mode.SelectedIndex)] == PluginMode.Run;
         _outputField.IsVisible = script.Mode == PluginMode.Run;
@@ -101,18 +101,18 @@ public sealed class ScriptEditPage : UserControl
             }
         };
 
-        _layout.AddAction("check", "Speichern", () => Save(), "MatButton.Primary");
-        _layout.AddAction("back", "Zurück", window.GoBack);
+        _layout.AddAction("check", T("Speichern", "Save"), () => Save(), "MatButton.Primary");
+        _layout.AddAction("back", T("Zurück", "Back"), window.GoBack);
         if (!_isNew)
         {
-            _layout.AddAction("folder-open", "Im Ordner zeigen", () =>
+            _layout.AddAction("folder-open", T("Im Ordner zeigen", "Show in folder"), () =>
             {
                 if (ScriptService.FileOf(_script.Id) is { } file)
                 {
                     Core.Platform.Shell.Reveal(file);
                 }
             });
-            _layout.AddAction("trash", "Löschen", () => _ = DeleteAsync(), "MatButton.Danger", separated: true);
+            _layout.AddAction("trash", T("Löschen", "Delete"), () => _ = DeleteAsync(), "MatButton.Danger", separated: true);
         }
 
         Content = Ui.Page(_layout, 860);
@@ -173,19 +173,19 @@ public sealed class ScriptEditPage : UserControl
         }
 
         _testResult.IsVisible = true;
-        _testOutput.Text = "Läuft …";
+        _testOutput.Text = T("Läuft …", "Running …");
         try
         {
             var id = $"script:{CurrentId}";
             if (Modes[Math.Max(0, _mode.SelectedIndex)] == PluginMode.Filter)
             {
                 var results = await PluginService.FilterAsync(id, _testInput.Text ?? "", CancellationToken.None);
-                _testOutput.Text = results.Count == 0 ? "(keine Ergebnisse)" : string.Join("\n", results.Select(result => $"• {result.Title}{(result.Subtitle.Length > 0 ? " – " + result.Subtitle : "")}  [{result.Action.Label}]"));
+                _testOutput.Text = results.Count == 0 ? T("(keine Ergebnisse)", "(no results)") : string.Join("\n", results.Select(result => $"• {result.Title}{(result.Subtitle.Length > 0 ? " – " + result.Subtitle : "")}  [{result.Action.Label}]"));
             }
             else
             {
                 var outcome = await PluginService.RunAsync(id, _testInput.Text ?? "", isAction: true);
-                _testOutput.Text = outcome.Message ?? "Fertig (ohne Ausgabe im Launcher).";
+                _testOutput.Text = outcome.Message ?? T("Fertig (ohne Ausgabe im Launcher).", "Done (no output in the launcher).");
             }
         }
         catch (BusinessException exception)
@@ -196,8 +196,8 @@ public sealed class ScriptEditPage : UserControl
 
     private async Task DeleteAsync()
     {
-        if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), $"„{_script.Name}“ löschen?",
-                "Das Skript wird gelöscht – mit der Cloud auf all deinen Computern.", "Löschen", isDestructive: true))
+        if (!await Dialogs.ConfirmDialog.AskAsync(Ui.WindowOf(this), F("„{0}“ löschen?", "Delete “{0}”?", _script.Name),
+                T("Das Skript wird gelöscht – mit der Cloud auf all deinen Computern.", "The script is deleted – with the cloud, on all your computers."), T("Löschen", "Delete"), isDestructive: true))
         {
             return;
         }

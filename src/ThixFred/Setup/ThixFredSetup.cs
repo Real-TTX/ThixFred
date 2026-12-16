@@ -47,7 +47,7 @@ internal static class ThixFredSetup
                                                   or System.Runtime.InteropServices.COMException or System.Security.SecurityException)
             {
                 Log.Error(isUninstall ? "Uninstall failed" : "Setup failed", exception);
-                throw new InvalidOperationException($"{exception.Message}\n\nDetails stehen im Protokoll ({AppPaths.LogDirectory}).", exception);
+                throw new InvalidOperationException(F("{0}\n\nDetails stehen im Protokoll ({1}).", "{0}\n\nDetails are in the log ({1}).", exception.Message, AppPaths.LogDirectory), exception);
             }
         });
 
@@ -77,35 +77,35 @@ internal static class ThixFredSetup
         {
             MatSetupMode.Uninstall =>
             [
-                MatSetupStep.Uninstall("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Was in der MatCloud liegt, bleibt dort."),
+                MatSetupStep.Uninstall(T("Programm, Startmenü-Eintrag, Desktop-Verknüpfung und Autostart werden entfernt. Was in der MatCloud liegt, bleibt dort.", "The program, Start menu entry, desktop shortcut and autostart are removed. What is in MatCloud stays there.")),
             ],
             MatSetupMode.Update =>
             [
-                MatSetupStep.Welcome(string.Empty, Note("Ein laufendes ThixFred wird beendet und danach wieder gestartet. Deine Einstellungen, Skripte und Themes bleiben erhalten.")),
+                MatSetupStep.Welcome(string.Empty, Note(T("Ein laufendes ThixFred wird beendet und danach wieder gestartet. Deine Einstellungen, Skripte und Themes bleiben erhalten.", "A running ThixFred is closed and started again afterwards. Your settings, scripts and themes are kept."))),
             ],
             _ =>
             [
                 // SETUP-03: for the user, without administrator rights, and where to. The folder on a line of its own: wrapped
                 // inside a sentence the path breaks after "C:".
                 MatSetupStep.Welcome(
-                    $"ThixFred ist dein Launcher: {hotkey} öffnet ein Suchfeld – Programme starten und beenden, rechnen, >Befehle ausführen. Es läuft im Infobereich der Taskleiste.",
-                    Note($"Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{programFolder}")),
+                    F("ThixFred ist dein Launcher: {0} öffnet ein Suchfeld – Programme starten und beenden, rechnen, >Befehle ausführen. Es läuft im Infobereich der Taskleiste.", "ThixFred is your launcher: {0} opens a search field – start and close programs, do math, run >commands. It runs in the notification area of the taskbar.", hotkey),
+                    Note(F("Wird für dein Benutzerkonto installiert – ohne Administratorrechte – nach\n{0}", "Installed for your user account – without administrator rights – to\n{0}", programFolder))),
                 MatSetupStep.WithOptions(null, [.. Options()]),
             ],
         };
 
         var finish = isUninstall
             ? MatSetupStep.Finish(UninstalledText(deleteData: false), offersStart: false)
-            : MatSetupStep.Finish($"ThixFred {AppInfo.Version} ist installiert. Öffne es jederzeit mit {hotkey} oder über das Symbol im Infobereich.");
+            : MatSetupStep.Finish(F("ThixFred {0} ist installiert. Öffne es jederzeit mit {1} oder über das Symbol im Infobereich.", "ThixFred {0} is installed. Open it any time with {1} or from the icon in the notification area.", AppInfo.Version, hotkey));
         var version = isUninstall ? installedVersion ?? AppInfo.Version : AppInfo.Version;
         var window = new MatSetupWindow(new MatSetup(AppInfo.ProductName, version, AppInfo.Channel, mode, steps, work)
         {
             Logo = Ui.Logo,
             WordMark = WordMark(),
-            InstalledVersion = installedVersion ?? "eine ältere Version",
+            InstalledVersion = installedVersion ?? T("eine ältere Version", "an older version"),
             Finish = finish,
-            DeleteDataText = "Auch meine Einstellungen löschen",
-            DeleteDataDescription = "Einstellungen, Skripte, Themes und Plugins auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.",
+            DeleteDataText = T("Auch meine Einstellungen löschen", "Also delete my settings"),
+            DeleteDataDescription = T("Einstellungen, Skripte, Themes und Plugins auf diesem Computer. Ohne Haken bleiben sie für eine spätere Installation erhalten.", "Settings, scripts, themes and plugins on this computer. Unchecked, they are kept for a later installation."),
         });
         return window;
     }
@@ -119,7 +119,7 @@ internal static class ThixFredSetup
         var config = InstallerOptions.Config;
         if (config.Autostart is { } autostart)
         {
-            yield return MatSetupOption.Autostart("Im Infobereich, ohne Fenster") with { IsOn = autostart.Default };
+            yield return MatSetupOption.Autostart(T("Im Infobereich, ohne Fenster", "In the notification area, without a window")) with { IsOn = autostart.Default };
         }
 
         if (config.MinimizeToTray is { } tray)
@@ -129,17 +129,17 @@ internal static class ThixFredSetup
 
         if (config.DesktopShortcut is { } shortcut)
         {
-            yield return MatSetupOption.DesktopShortcut("Ein Startmenü-Eintrag wird immer angelegt") with { IsOn = shortcut.Default };
+            yield return MatSetupOption.DesktopShortcut(T("Ein Startmenü-Eintrag wird immer angelegt", "A Start menu entry is always created")) with { IsOn = shortcut.Default };
         }
 
         if (config.AutomaticUpdates is { } updates)
         {
-            yield return MatSetupOption.AutomaticUpdates("Neue Versionen ohne Rückfrage, ThixFred startet danach neu") with { IsOn = updates.Default };
+            yield return MatSetupOption.AutomaticUpdates(T("Neue Versionen ohne Rückfrage, ThixFred startet danach neu", "New versions without asking, ThixFred restarts afterwards")) with { IsOn = updates.Default };
         }
 
         foreach (var type in config.FileTypes)
         {
-            yield return new MatSetupOption(FileTypeKey + type.Extension, $"{type.Extension}-Dateien mit ThixFred öffnen", type.Name, type.Default);
+            yield return new MatSetupOption(FileTypeKey + type.Extension, F("{0}-Dateien mit ThixFred öffnen", "Open {0} files with ThixFred", type.Extension), type.Name, type.Default);
         }
     }
 
@@ -172,5 +172,5 @@ internal static class ThixFredSetup
     }
 
     private static string UninstalledText(bool deleteData) =>
-        deleteData ? "Programm und Einstellungen wurden entfernt." : "Das Programm wurde entfernt. Deine Einstellungen bleiben erhalten.";
+        deleteData ? T("Programm und Einstellungen wurden entfernt.", "The program and settings were removed.") : T("Das Programm wurde entfernt. Deine Einstellungen bleiben erhalten.", "The program was removed. Your settings are kept.");
 }

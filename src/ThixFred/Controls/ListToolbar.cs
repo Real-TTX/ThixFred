@@ -31,8 +31,8 @@ public sealed class ListToolbar : Grid
         AutomationProperties.SetName(_filter, "Filter");
         ToolTip.SetTip(_filter, "Filter");
         _sort = new ComboBox { ItemsSource = sortings, SelectedIndex = 0, MinWidth = 150, Margin = new Thickness(10, 0, 0, 0), IsVisible = sortings.Count > 1 };
-        AutomationProperties.SetName(_sort, "Sortierung");
-        ToolTip.SetTip(_sort, "Sortierung");
+        AutomationProperties.SetName(_sort, T("Sortierung", "Sort"));
+        ToolTip.SetTip(_sort, T("Sortierung", "Sort"));
 
         // the search fills its column up to 420 px, left-aligned (a MaxWidth on the box itself would centre it)
         var searchCell = new Grid { ColumnDefinitions = { new ColumnDefinition(1, GridUnitType.Star) { MaxWidth = 420 }, new ColumnDefinition(0, GridUnitType.Star) } };
@@ -59,8 +59,8 @@ public sealed class ListToolbar : Grid
     {
         if (_tiles is null)
         {
-            _tiles = LookButton("grid", "Kacheln", ListLook.Tiles);
-            _rows = LookButton("list", "Liste", ListLook.List);
+            _tiles = LookButton("grid", T("Kacheln", "Tiles"), ListLook.Tiles);
+            _rows = LookButton("list", T("Liste", "List"), ListLook.List);
             var frame = new Border
             {
                 BorderThickness = new Thickness(1),

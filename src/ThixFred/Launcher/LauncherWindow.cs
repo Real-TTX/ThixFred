@@ -352,7 +352,7 @@ public sealed class LauncherWindow : Window
         {
             if (_view.SearchBox.Text == query && !_terminalMode)
             {
-                _view.ShowMessage(exception.Message, isError: true, "Esc zurück");
+                _view.ShowMessage(exception.Message, isError: true, T("Esc zurück", "Esc back"));
             }
         }
     }
@@ -561,16 +561,16 @@ public sealed class LauncherWindow : Window
     private void ShowTerminal()
     {
         var running = IntegratedTerminal.RunningCommand;
-        var copy = OperatingSystem.IsMacOS() ? "⌘C" : "Strg+C";
+        var copy = OperatingSystem.IsMacOS() ? "⌘C" : T("Strg+C", "Ctrl+C");
         var hint = running is not null
-            ? "Läuft · Enter sendet Eingabe · Strg+C bricht ab · Esc blendet aus"
+            ? T("Läuft · Enter sendet Eingabe · Strg+C bricht ab · Esc blendet aus", "Running · Enter sends input · Ctrl+C stops · Esc hides")
             : (IntegratedTerminal.LastExitCode switch
             {
-                null => "Bereit",
-                0 => "Fertig",
-                var code => $"Exit-Code {code}",
-            }) + $" · ↵ ausführen · ↑ letzte Befehle · {copy} kopiert · Strg+L leert · Esc zurück";
-        _view.SearchBox.Watermark = running is not null ? $"Eingabe für „{running}“ …" : "Befehl …";
+                null => T("Bereit", "Ready"),
+                0 => T("Fertig", "Done"),
+                var code => F("Exit-Code {0}", "Exit code {0}", code),
+            }) + F(" · ↵ ausführen · ↑ letzte Befehle · {0} kopiert · Strg+L leert · Esc zurück", " · ↵ run · ↑ recent commands · {0} copies · Ctrl+L clears · Esc back", copy);
+        _view.SearchBox.Watermark = running is not null ? F("Eingabe für „{0}“ …", "Input for “{0}” …", running) : T("Befehl …", "Command …");
         _view.FooterRight = IntegratedTerminal.WorkingDirectory;
         _view.ShowTerminal(IntegratedTerminal.Output, hint);
     }
@@ -607,7 +607,7 @@ public sealed class LauncherWindow : Window
         catch (BusinessException exception)
         {
             LeaveTerminal();
-            _view.ShowMessage(exception.Message, isError: true, "Esc zurück");
+            _view.ShowMessage(exception.Message, isError: true, T("Esc zurück", "Esc back"));
             return;
         }
 
@@ -625,7 +625,7 @@ public sealed class LauncherWindow : Window
             Id = $"terminal:{command}",
             Title = command,
             Kind = ResultKind.Terminal,
-            Action = new LaunchAction("Im Terminal öffnen", LaunchActionKind.Terminal, command),
+            Action = new LaunchAction(T("Im Terminal öffnen", "Open in terminal"), LaunchActionKind.Terminal, command),
         };
         HideLauncher();
         var outcome = await LaunchService.ExecuteAsync(result, result.Action, SearchService.TerminalPrefix() + command);
@@ -633,7 +633,7 @@ public sealed class LauncherWindow : Window
         {
             ShowLauncher();
             LeaveTerminal();
-            _view.ShowMessage(outcome.Message ?? "", outcome.IsError, "Esc zurück");
+            _view.ShowMessage(outcome.Message ?? "", outcome.IsError, T("Esc zurück", "Esc back"));
         }
     }
 
@@ -669,7 +669,7 @@ public sealed class LauncherWindow : Window
         if (action.Confirmation is { } question)
         {
             _pendingConfirmation = (result, action);
-            _view.ShowMessage(question, isError: false, $"Enter: {action.Label} · Esc: abbrechen");
+            _view.ShowMessage(question, isError: false, F("Enter: {0} · Esc: abbrechen", "Enter: {0} · Esc: cancel", action.Label));
             return;
         }
 
@@ -736,7 +736,7 @@ public sealed class LauncherWindow : Window
                         ShowLauncher();
                     }
 
-                    _view.ShowMessage(outcome.Message ?? "", outcome.IsError, "Esc zurück · " + (OperatingSystem.IsMacOS() ? "⌘C" : "Strg+C") + " kopiert");
+                    _view.ShowMessage(outcome.Message ?? "", outcome.IsError, F("Esc zurück · {0} kopiert", "Esc back · {0} copies", OperatingSystem.IsMacOS() ? "⌘C" : T("Strg+C", "Ctrl+C")));
                     break;
             }
         }

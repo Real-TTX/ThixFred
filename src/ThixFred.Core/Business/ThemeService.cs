@@ -108,7 +108,7 @@ public static class ThemeService
     {
         if (id != LauncherTheme.SystemId && Find(id) is null)
         {
-            throw new BusinessException("Dieses Theme gibt es nicht (mehr).");
+            throw new BusinessException(T("Dieses Theme gibt es nicht (mehr).", "This theme does not exist (anymore)."));
         }
 
         SettingsService.Update(settings => settings with { LauncherThemeId = id });
@@ -121,34 +121,34 @@ public static class ThemeService
         AccessPolicy.EnsureConfigurationEditable();
         if (theme.IsBuiltIn || BuiltIn.Any(builtIn => builtIn.Id == theme.Id))
         {
-            throw new BusinessException("Eingebaute Themes lassen sich nicht ändern – „Duplizieren“ macht eine eigene Kopie.");
+            throw new BusinessException(T("Eingebaute Themes lassen sich nicht ändern – „Duplizieren“ macht eine eigene Kopie.", "Built-in themes cannot be changed – “Duplicate” makes your own copy."));
         }
 
         var name = theme.Name.Trim();
         if (name.Length is 0 or > 60)
         {
-            throw new BusinessException("Bitte einen Namen mit höchstens 60 Zeichen angeben.", nameof(LauncherTheme.Name));
+            throw new BusinessException(T("Bitte einen Namen mit höchstens 60 Zeichen angeben.", "Please enter a name of at most 60 characters."), nameof(LauncherTheme.Name));
         }
 
         foreach (var (field, value) in Colors(theme))
         {
             if (!IsColor(value))
             {
-                throw new BusinessException("Eine Farbe ist #RRGGBB oder #AARRGGBB (z. B. #2F6FED).", field);
+                throw new BusinessException(T("Eine Farbe ist #RRGGBB oder #AARRGGBB (z. B. #2F6FED).", "A color is #RRGGBB or #AARRGGBB (e.g. #2F6FED)."), field);
             }
         }
 
-        CheckRange(theme.CornerRadius, 0, 32, nameof(LauncherTheme.CornerRadius), "Die Ecken haben 0 bis 32 px.");
-        CheckRange(theme.FontSize, 14, 40, nameof(LauncherTheme.FontSize), "Die Schrift hat 14 bis 40 px.");
-        CheckRange(theme.Width, 480, 1200, nameof(LauncherTheme.Width), "Die Breite ist 480 bis 1200 px.");
-        CheckRange(theme.Padding, 0, 32, nameof(LauncherTheme.Padding), "Der Innenabstand ist 0 bis 32 px.");
+        CheckRange(theme.CornerRadius, 0, 32, nameof(LauncherTheme.CornerRadius), T("Die Ecken haben 0 bis 32 px.", "The corners are 0 to 32 px."));
+        CheckRange(theme.FontSize, 14, 40, nameof(LauncherTheme.FontSize), T("Die Schrift hat 14 bis 40 px.", "The font is 14 to 40 px."));
+        CheckRange(theme.Width, 480, 1200, nameof(LauncherTheme.Width), T("Die Breite ist 480 bis 1200 px.", "The width is 480 to 1200 px."));
+        CheckRange(theme.Padding, 0, 32, nameof(LauncherTheme.Padding), T("Der Innenabstand ist 0 bis 32 px.", "The padding is 0 to 32 px."));
 
         lock (Gate)
         {
             var id = theme.Id.Length > 0 ? theme.Id : Slug.Make(name, "theme", candidate => List().Any(existing => existing.Id == candidate));
             if (!Slug.IsValid(id))
             {
-                throw new BusinessException("Die Kennung besteht aus kleinen Buchstaben, Ziffern und „-“.", nameof(LauncherTheme.Id));
+                throw new BusinessException(T("Die Kennung besteht aus kleinen Buchstaben, Ziffern und „-“.", "The ID consists of lowercase letters, digits and “-”."), nameof(LauncherTheme.Id));
             }
 
             var saved = theme with { Id = id, Name = name, IsBuiltIn = false, UpdatedAt = AppClock.UtcNow };
@@ -160,8 +160,8 @@ public static class ThemeService
     /// <summary>A copy of a theme (built-in or own) under a new name: "Ozean (Kopie)".</summary>
     public static LauncherTheme Duplicate(string id)
     {
-        var source = Find(id) ?? throw new BusinessException("Dieses Theme gibt es nicht (mehr).");
-        return Save(source with { Id = "", Name = $"{source.Name} (Kopie)", IsBuiltIn = false, Author = "" });
+        var source = Find(id) ?? throw new BusinessException(T("Dieses Theme gibt es nicht (mehr).", "This theme does not exist (anymore)."));
+        return Save(source with { Id = "", Name = F("{0} (Kopie)", "{0} (copy)", source.Name), IsBuiltIn = false, Author = "" });
     }
 
     public static void Delete(string id)
@@ -169,7 +169,7 @@ public static class ThemeService
         AccessPolicy.EnsureConfigurationEditable();
         if (BuiltIn.Any(theme => theme.Id == id))
         {
-            throw new BusinessException("Eingebaute Themes lassen sich nicht löschen.");
+            throw new BusinessException(T("Eingebaute Themes lassen sich nicht löschen.", "Built-in themes cannot be deleted."));
         }
 
         lock (Gate)
@@ -194,18 +194,18 @@ public static class ThemeService
     internal static LauncherTheme InstallFromStore(string json, string id)
     {
         // the file of the store need not name its id (the catalog does) nor every colour (the defaults fill in)
-        var node = System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject ?? throw new BusinessException("Das Theme aus dem Store ist beschädigt.");
+        var node = System.Text.Json.Nodes.JsonNode.Parse(json) as System.Text.Json.Nodes.JsonObject ?? throw new BusinessException(T("Das Theme aus dem Store ist beschädigt.", "The theme from the store is damaged."));
         node["id"] = id;
         node["name"] ??= id;
-        var theme = JsonFile.Deserialize<LauncherTheme>(node.ToJsonString()) ?? throw new BusinessException("Das Theme aus dem Store ist beschädigt.");
+        var theme = JsonFile.Deserialize<LauncherTheme>(node.ToJsonString()) ?? throw new BusinessException(T("Das Theme aus dem Store ist beschädigt.", "The theme from the store is damaged."));
         if (BuiltIn.Any(builtIn => builtIn.Id == id))
         {
-            throw new BusinessException("Ein Theme des Stores darf kein eingebautes ersetzen.");
+            throw new BusinessException(T("Ein Theme des Stores darf kein eingebautes ersetzen.", "A theme from the store must not replace a built-in one."));
         }
 
         if (Colors(theme).Any(color => !IsColor(color.Value)))
         {
-            throw new BusinessException("Das Theme aus dem Store hat ungültige Farben.");
+            throw new BusinessException(T("Das Theme aus dem Store hat ungültige Farben.", "The theme from the store has invalid colors."));
         }
 
         lock (Gate)

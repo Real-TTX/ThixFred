@@ -19,7 +19,7 @@ public sealed class HotkeyRecorder : Button
     public static readonly StyledProperty<string> HotkeyProperty = AvaloniaProperty.Register<HotkeyRecorder, string>(nameof(Hotkey), "");
 
     private readonly KeyCaps _caps = new();
-    private readonly TextBlock _prompt = new() { Text = "Tastenkombination drücken … (Esc: abbrechen)", VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+    private readonly TextBlock _prompt = new() { Text = T("Tastenkombination drücken … (Esc: abbrechen)", "Press a key combination … (Esc: cancel)"), VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
     private bool _isRecording;
 
     static HotkeyRecorder()
@@ -31,8 +31,8 @@ public sealed class HotkeyRecorder : Button
     {
         Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _caps, _prompt } };
         MinWidth = 180;
-        AutomationProperties.SetName(this, "Tastenkürzel aufnehmen");
-        ToolTip.SetTip(this, "Klicken und die neue Tastenkombination drücken");
+        AutomationProperties.SetName(this, T("Tastenkürzel aufnehmen", "Record shortcut"));
+        ToolTip.SetTip(this, T("Klicken und die neue Tastenkombination drücken", "Click and press the new key combination"));
         Refresh();
     }
 

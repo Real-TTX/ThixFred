@@ -71,11 +71,11 @@ public static class ScriptService
         Language = language,
         Body = language switch
         {
-            ScriptLanguage.PowerShell => "param([string]$Query)\n\n# $Query ist, was nach dem Schlüsselwort getippt wurde.\n\"Hallo $Query\"\n",
-            ScriptLanguage.Batch => "@echo off\nrem %1 ist, was nach dem Schlüsselwort getippt wurde.\necho Hallo %~1\n",
-            ScriptLanguage.Python => "import sys\n\nquery = sys.argv[1] if len(sys.argv) > 1 else \"\"\nprint(f\"Hallo {query}\")\n",
-            ScriptLanguage.JavaScript => "const query = process.argv[2] ?? \"\";\nconsole.log(`Hallo ${query}`);\n",
-            _ => "query=\"$1\"\necho \"Hallo $query\"\n",
+            ScriptLanguage.PowerShell => T("param([string]$Query)\n\n# $Query ist, was nach dem Schlüsselwort getippt wurde.\n\"Hallo $Query\"\n", "param([string]$Query)\n\n# $Query is what was typed after the keyword.\n\"Hello $Query\"\n"),
+            ScriptLanguage.Batch => T("@echo off\nrem %1 ist, was nach dem Schlüsselwort getippt wurde.\necho Hallo %~1\n", "@echo off\nrem %1 is what was typed after the keyword.\necho Hello %~1\n"),
+            ScriptLanguage.Python => T("import sys\n\nquery = sys.argv[1] if len(sys.argv) > 1 else \"\"\nprint(f\"Hallo {query}\")\n", "import sys\n\nquery = sys.argv[1] if len(sys.argv) > 1 else \"\"\nprint(f\"Hello {query}\")\n"),
+            ScriptLanguage.JavaScript => T("const query = process.argv[2] ?? \"\";\nconsole.log(`Hallo ${query}`);\n", "const query = process.argv[2] ?? \"\";\nconsole.log(`Hello ${query}`);\n"),
+            _ => T("query=\"$1\"\necho \"Hallo $query\"\n", "query=\"$1\"\necho \"Hello $query\"\n"),
         },
     };
 
@@ -114,35 +114,35 @@ public static class ScriptService
         var keyword = script.Keyword.Trim().ToLowerInvariant();
         if (name.Length is 0 or > 60)
         {
-            throw new BusinessException("Bitte einen Namen mit höchstens 60 Zeichen angeben.", nameof(UserScript.Name));
+            throw new BusinessException(T("Bitte einen Namen mit höchstens 60 Zeichen angeben.", "Please enter a name with at most 60 characters."), nameof(UserScript.Name));
         }
 
         if (keyword.Length == 0 || keyword.Length > 20 || keyword.Any(char.IsWhiteSpace))
         {
-            throw new BusinessException("Das Schlüsselwort braucht 1 bis 20 Zeichen ohne Leerzeichen.", nameof(UserScript.Keyword));
+            throw new BusinessException(T("Das Schlüsselwort braucht 1 bis 20 Zeichen ohne Leerzeichen.", "The keyword needs 1 to 20 characters without spaces."), nameof(UserScript.Keyword));
         }
 
         if (script.Description.Contains('\n'))
         {
-            throw new BusinessException("Die Beschreibung hat nur eine Zeile.", nameof(UserScript.Description));
+            throw new BusinessException(T("Die Beschreibung hat nur eine Zeile.", "The description has only one line."), nameof(UserScript.Description));
         }
 
         if (script.Body.Trim().Length == 0)
         {
-            throw new BusinessException("Das Skript ist leer.", nameof(UserScript.Body));
+            throw new BusinessException(T("Das Skript ist leer.", "The script is empty."), nameof(UserScript.Body));
         }
 
         var existingFile = script.Id.Length > 0 ? FileOf(script.Id) : null;
         var id = script.Id.Length > 0 ? script.Id : Slug.Make(name, "skript", candidate => FileOf(candidate) is not null);
         if (!Slug.IsValid(id))
         {
-            throw new BusinessException("Die Kennung besteht aus kleinen Buchstaben, Ziffern und „-“.");
+            throw new BusinessException(T("Die Kennung besteht aus kleinen Buchstaben, Ziffern und „-“.", "The id consists of lowercase letters, digits and “-”."));
         }
 
         var conflicting = PluginService.List().FirstOrDefault(plugin => plugin.Id != $"script:{id}" && plugin.IsEnabled && plugin.Keyword == keyword);
         if (conflicting is not null)
         {
-            throw new BusinessException($"Das Schlüsselwort „{keyword}“ hat schon „{conflicting.Name}“.", nameof(UserScript.Keyword));
+            throw new BusinessException(F("Das Schlüsselwort „{0}“ hat schon „{1}“.", "“{1}” already has the keyword “{0}”.", keyword, conflicting.Name), nameof(UserScript.Keyword));
         }
 
         var saved = script with { Id = id, Name = name, Keyword = keyword, Description = script.Description.Trim(), UpdatedAt = AppClock.UtcNow };

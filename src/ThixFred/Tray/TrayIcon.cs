@@ -87,17 +87,17 @@ internal sealed class TrayIcon : IDisposable
         var settings = SettingsService.Get();
         _menu.State = MatState.Running;
         _menu.OpenShortcut = settings.Hotkey; // at the right of "ThixFred öffnen" (DESK-07)
-        _menu.TooltipText = $"Öffnen mit {HotkeyService.Display(settings.Hotkey)}";
+        _menu.TooltipText = F("Öffnen mit {0}", "Open with {0}", HotkeyService.Display(settings.Hotkey));
         _menu.InstallUpdate = _updateAvailable ? () => _app.ShowSettings(Pages.SettingsPage.UpdatesTab) : null;
         _menu.ClearOwn();
-        _menu.AddOwn("Plugins und Skripte …", () => _app.RunCommand(AppCommand.Plugins));
+        _menu.AddOwn(T("Plugins und Skripte …", "Plugins and scripts …"), () => _app.RunCommand(AppCommand.Plugins));
         _menu.AddOwn("Store …", () => _app.RunCommand(AppCommand.Store));
         _menu.AddOwn("Themes …", () => _app.RunCommand(AppCommand.Themes));
         _menu.AddOwnSeparator();
-        _menu.AddOwn("Programme neu einlesen", () => _ = AppIndex.Rescan());
+        _menu.AddOwn(T("Programme neu einlesen", "Rescan programs"), () => _ = AppIndex.Rescan());
         if (settings.Cloud.IsConnected)
         {
-            _menu.AddOwn("Jetzt synchronisieren", SyncService.Kick);
+            _menu.AddOwn(T("Jetzt synchronisieren", "Sync now"), SyncService.Kick);
         }
     }
 }
