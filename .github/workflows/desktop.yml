@@ -198,12 +198,10 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
-  # Windows is the must; macOS joins when its job succeeded. GitHub's macOS runners are sometimes not available at all ("not
-  # acquired … capacity"): then the release goes out for Windows, the manifest names no macOS package (installed Macs keep
-  # their version until the next build that has one).
+  # Windows and macOS are both a must: a release always has the packages of both. When the macOS job (Mac mini) fails or never
+  # runs, nothing is published until the run is repeated ("Re-run failed jobs").
   publish:
     needs: [version, windows, macos]
-    if: always() && needs.version.result == 'success' && needs.windows.result == 'success'
     runs-on: ubuntu-latest
     steps:
       # installer.json: the install options (SETUP-08) go into the manifest as "installer" (MatLauncher, ThixInstall)
@@ -219,13 +217,12 @@ jobs:
           path: artifacts
 
       - uses: actions/download-artifact@v4
-        if: needs.macos.result == 'success'
         with:
           name: macos
           path: artifacts
 
       # The manifest the installed application reads for its update check (UpdateService): "setup"/"sha256" for
-      # Windows, "packages" for each platform that was built.
+      # Windows, "packages" for each platform.
       - name: Write update manifest
         shell: bash
         run: |
@@ -234,10 +231,8 @@ jobs:
           sha() { sha256sum "$1" | cut -d' ' -f1; }
           mac=""
           for rid in arm64 x64; do
-            if [ -f "ThixFred-macOS-${rid}.zip" ]; then
-              mac="${mac},
+            mac="${mac},
               \"osx-${rid}\": { \"file\": \"ThixFred-macOS-${rid}.zip\", \"sha256\": \"$(sha "ThixFred-macOS-${rid}.zip")\" }"
-            fi
           done
           cat > thixfred-update.json <<JSON
           {
@@ -273,7 +268,6 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
           channel="${{ needs.version.outputs.channel }}"
           version="${{ needs.version.outputs.version }}"
           tag="${channel}-channel"
@@ -295,15 +289,12 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          shopt -s nullglob
           version="${{ needs.version.outputs.version }}"
           cd artifacts
           files=("ThixFredSetup-${version}.exe")
           cp ThixFredSetup.exe "ThixFredSetup-${version}.exe"
           for arch in arm64 x64; do
-            if [ -f "ThixFred-macOS-${arch}.dmg" ]; then
-              cp "ThixFred-macOS-${arch}.dmg" "ThixFred-${version}-macOS-${arch}.dmg"
-              files+=("ThixFred-${version}-macOS-${arch}.dmg")
-            fi
+            cp "ThixFred-macOS-${arch}.dmg" "ThixFred-${version}-macOS-${arch}.dmg"
+            files+=("ThixFred-${version}-macOS-${arch}.dmg")
           done
           gh release create "v${version}" --target "$GITHUB_SHA" --title "ThixFred ${version}" --generate-notes "${files[@]}"
