@@ -38,7 +38,7 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 - Store: `node tools/store-build.js <folder>` builds `store/` into `store.json` + packages (deterministic zips, SHA-256).
 - **MatDesktop** (`src/ThixFred/MatDesktop/`) and **the MatCloud contract** (`src/ThixFred.Core/MatCloud/`) are COPIES: never edit
   them here (tests hold them to their `matdesktop.version` / `matcloud.version`). MatDesktop: copy again from MatDesign
-  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.6.1); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
+  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.6.2); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
   The menu of the program on macOS (MatAppMenu: `DisableDefaultApplicationMenuItems = true` in the `MacOSPlatformOptions` of `Program.BuildAvaloniaApp` – not `UseMatAppMenu()`, which those options would undo – and `MatAppMenu.Install` in `App.Initialize`): „Über ThixFred“ opens the About page, „Einstellungen …“ (⌘,) the settings page of the settings window (`App.RunCommand(AppCommand.About / Settings)`, as the tray does); „ThixFred beenden“ (⌘Q) = `ExitApplication`, the tray's Beenden.
 - **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Programme", "{0} programs", n)`
   in `src/ThixFred` (global static using of `MatDesktop.MatLanguage`), the same in `src/ThixFred.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML.
@@ -128,7 +128,7 @@ src/ThixFred            (Avalonia app)
                         HotkeyRecorder
   Tray/ Setup/ Dialogs/ TrayIcon (MatTray), ThixFredSetup (MatSetupWindow; the switches autostart, "tray", shortcut, updates and the file
                         types from installer.json), ConfirmDialog, ProblemReportDialog
-  MatDesktop/           COPY of MatDesign's desktop toolkit (0.6.1, never edited here)
+  MatDesktop/           COPY of MatDesign's desktop toolkit (0.6.2, never edited here)
 store/                  the store's sources: plugins/<id>/plugin.json + scripts, themes/<id>.json (README there: the format)
 tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
 ```
