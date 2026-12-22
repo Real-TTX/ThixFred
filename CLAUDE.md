@@ -13,6 +13,7 @@ autostart, Windows setup, macOS app bundle, OTA updates with optional full auto 
 **It must be efficient (owner's requirement): the launcher is built once and only shown/hidden, the search runs in memory on
 every key, nothing on that path touches disk or network.** UI in **German and English** (MatDesign docs/LANGUAGES.md): the system decides, the setting
 Sprache/Language (Einstellungen › Allgemein) overrides it at the next start; code, comments and identifiers English.
+The sign-in at MatCloud starts with `https://matcloud.info` (`SyncService.DefaultServerUrl`) while no cloud was used yet; the address used before stays, also after signing out.
 
 Stack: **.NET 10**, C#, **Avalonia 11.3** with **MatDesktop** (the desktop toolkit of MatDesign, copied), no database (JSON files),
 no image library (icons: the shell / sips + an own PNG writer). The desktop app follows MatDesign's rules DESK, TRAY and SETUP.
