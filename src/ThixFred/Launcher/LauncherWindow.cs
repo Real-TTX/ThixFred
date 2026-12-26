@@ -210,7 +210,7 @@ public sealed class LauncherWindow : Window
 
     protected override void OnClosing(WindowClosingEventArgs e)
     {
-        if (!IsExiting)
+        if (MainWindow.HidesInsteadOfClosing(e.CloseReason, IsExiting))
         {
             e.Cancel = true;
             HideLauncher();
