@@ -199,7 +199,7 @@ public sealed class StoreItemPage : UserControl
                      ("Version", item.Version),
                      (T("Installiert", "Installed"), listing.InstalledVersion ?? T("nein", "no")),
                      (T("Autor", "Author"), item.Author),
-                     (T("Systeme", "Systems"), item.Platforms.Count == 0 ? T("Windows und macOS", "Windows and macOS") : string.Join(", ", item.Platforms)),
+                     (T("Systeme", "Systems"), item.Platforms.Count == 0 ? T("Windows, macOS und Linux", "Windows, macOS and Linux") : string.Join(", ", item.Platforms)),
                      (T("Aktualisiert", "Updated"), item.UpdatedAt == default ? "" : Ui.FormatDateTime(item.UpdatedAt)),
                      (T("Prüfsumme (SHA-256)", "Checksum (SHA-256)"), item.Sha256),
                      (T("Webseite", "Website"), item.Homepage),
