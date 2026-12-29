@@ -95,7 +95,7 @@
               </mat:MatSettingRow>
               <TextBlock Text="{mat:T 'Weitere Ordner mit Programmen', 'More folders with programs'}" Theme="{StaticResource MatText.SectionTitle}" Margin="0,18,0,8" />
               <TextBlock x:Name="NoFoldersText" Theme="{StaticResource MatText.Muted}" TextWrapping="Wrap"
-                         Text="{mat:T 'Keine – gesucht wird im Startmenü und auf dem Desktop (Windows) bzw. in den Programme-Ordnern (macOS).', 'None – the search covers the Start menu and the desktop (Windows) or the Applications folders (macOS).'}" />
+                         Text="{mat:T 'Keine – gesucht wird im Startmenü und auf dem Desktop (Windows), in den Programme-Ordnern (macOS) bzw. im Anwendungsmenü (Linux).', 'None – the search covers the Start menu and the desktop (Windows), the Applications folders (macOS) or the application menu (Linux).'}" />
               <StackPanel x:Name="FolderList" Spacing="6" />
               <mat:MatFormField controls:FormErrors.Field="ExtraAppFolders" Margin="0" />
               <controls:ActionBar Margin="0,10,0,0">

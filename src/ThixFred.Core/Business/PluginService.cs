@@ -39,7 +39,7 @@ public static class PluginService
     /// <summary>What ThixFred brings itself (id, name, description, keyword, icon), in the language of the program.</summary>
     public static IReadOnlyList<PluginInfo> BuiltIn =>
     [
-        Builtin(AppsId, T("Programme", "Programs"), T("Programme starten: Startmenü, Desktop und Store-Apps (Windows), Programme-Ordner (macOS).", "Start programs: Start menu, desktop and Store apps (Windows), the Applications folder (macOS)."), "", "apps"),
+        Builtin(AppsId, T("Programme", "Programs"), T("Programme starten: Startmenü, Desktop und Store-Apps (Windows), Programme-Ordner (macOS), Anwendungsmenü (Linux).", "Start programs: Start menu, desktop and Store apps (Windows), the Applications folder (macOS), the application menu (Linux)."), "", "apps"),
         Builtin(CalculatorId, T("Rechner", "Calculator"), T("Rechnet, was du tippst: 3,5 * (2 + 1)^2, sqrt(2), 200 + 15 %, 0xff. Enter kopiert das Ergebnis.", "Calculates what you type: 3.5 * (2 + 1)^2, sqrt(2), 200 + 15 %, 0xff. Enter copies the result."), "", "grid"),
         Builtin(TerminalId, "Terminal", T("Führt einen Befehl aus: >ping heise.de läuft im Launcher, Umschalt+Enter im Terminal-Fenster.", "Runs a command: >ping heise.de runs in the launcher, Shift+Enter in a terminal window."), ">", "terminal"),
         Builtin(RunningId, T("Programme beenden", "Quit programs"), T("Laufende Programme schließen: kill word. Umschalt+Enter beendet sofort.", "Close running programs: kill word. Shift+Enter ends them at once."), "kill", "x-circle"),
