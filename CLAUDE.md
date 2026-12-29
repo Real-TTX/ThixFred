@@ -4,7 +4,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 
 ## What ThixFred is
 
-A **launcher for Windows and macOS** (an alternative to Alfred, focused on launching): a global shortcut (default `Alt+Space`,
+A **launcher for Windows, macOS and Linux** (an alternative to Alfred, focused on launching): a global shortcut (default `Alt+Space`,
 on macOS ⌥Space) opens one search field above everything; it starts and closes programs, calculates, runs `>commands` in a
 terminal, opens addresses and web searches, runs system commands – and whatever plugins and the user's scripts do. Themes for
 the launcher, a store of plugins and themes, and the **MatCloud** (the cloud of all Thix apps, sibling
@@ -33,6 +33,12 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
   `SampleData` (programs without files, two scripts, a store plugin, a theme), pinned clock/version/computer, no icons, no
   network (`StoreService.ListingsForTests`), no real processes. A new window or page: add it to `Snapshot.cs` and look at the pictures.
 - `ThixFred.exe --self-test <report>` checks the published (trimmed) program; CI runs it after every Windows publish.
+- **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixFred-linux-x64.tar.gz` with its `install.sh` (no root,
+  `~/.local/opt/ThixFred`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on
+  an empty desktop in the CI job `linux`. The programs are the .desktop files (`LinuxApps`). The global shortcut needs an X11
+  session (`LinuxDesk`): Wayland lets no program do that. The three scripts and `LinuxApp.cs`, `LinuxDesk.cs` are COPIES from
+  MatLauncher (`tools/linux`; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run
+  `node tools/linux/copy.mjs ../ThixFred`.
 - `THIXFRED_DATA_DIR=<folder>` runs an own instance with its own data (never meets the installed one).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into `branding/png` and
   `src/ThixFred/Assets`. Line icons of the UI are MatDesktop's sprite (`<mat:MatIcon Icon="plug"/>`).
@@ -165,6 +171,6 @@ tests/ThixFred.Tests    the tests; FakeCloud = MatCloud's general sync in memory
   other names, no "generated with" lines.**
 - `.github/workflows/desktop.yml`: Windows (test, publish win-x64 trimmed single file = `ThixFredSetup.exe`, self test), macOS
   (test, osx-arm64 + osx-x64, `scripts/package-macos.sh` → dmg/zip; Info.plist without `LSUIElement`: the Dock follows "Anwendung ins
-  Tray minimieren"), publish (manifest `thixfred-update.json`, rolling releases
+  Tray minimieren"), Linux (test, publish linux-x64, `package-linux.sh` → tar.gz, `smoke-linux.sh`), publish (manifest `thixfred-update.json`, rolling releases
   `release-channel` / `nightly-channel`, versioned release `v<version>` on main).
 - `.github/workflows/store.yml`: builds `store/` (every branch, artifact) and publishes it on main in the release `store-channel`.
