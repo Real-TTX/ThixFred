@@ -61,7 +61,7 @@ public sealed class SyncTests
         Assert.Equal("Vom Laptop", ThemeService.Find("laptop")!.Name);
         Assert.Equal("uhr", ScriptService.Find("uhr")!.Keyword);
         Assert.Equal(12, SettingsService.Get().MaxResults);
-        Assert.Equal("Alt+Space", SettingsService.Get().Hotkey); // the hotkey stays on each computer
+        Assert.Equal(HotkeyService.DefaultHotkey, SettingsService.Get().Hotkey); // the hotkey stays on each computer
 
         // deleted on the laptop: gone here; deleted here: gone in the cloud
         cloud.PutFromElsewhere(ConfigSync.Themes, "laptop", null);
