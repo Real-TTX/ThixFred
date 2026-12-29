@@ -243,6 +243,11 @@ public sealed class LauncherWindow : Window
     {
         switch (_kind)
         {
+            case WindowKind.Acrylic or WindowKind.Mica when OperatingSystem.IsLinux():
+                SystemDecorations = SystemDecorations.None; // a window manager would put its title bar above the launcher
+                TransparencyLevelHint = [WindowTransparencyLevel.AcrylicBlur, WindowTransparencyLevel.Blur, WindowTransparencyLevel.None];
+                _frame.Padding = new Thickness(0);
+                break;
             case WindowKind.Acrylic or WindowKind.Mica:
                 SystemDecorations = SystemDecorations.Full;
                 ExtendClientAreaToDecorationsHint = true;
