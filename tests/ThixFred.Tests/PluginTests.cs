@@ -255,7 +255,7 @@ public sealed class PluginTests
         {
             var manifest = PluginService.ReadManifest(folder);
             Assert.Equal(Path.GetFileName(folder), manifest.Id);
-            Assert.All(new[] { manifest.Script, manifest.ScriptWindows, manifest.ScriptMacOS }.OfType<string>(), script => Assert.True(File.Exists(Path.Combine(folder, script)), script));
+            Assert.All(new[] { manifest.Script, manifest.ScriptWindows, manifest.ScriptMacOS, manifest.ScriptLinux }.OfType<string>(), script => Assert.True(File.Exists(Path.Combine(folder, script)), script));
         }
 
         foreach (var theme in Directory.GetFiles(Path.Combine(Repository.Root, "store", "themes"), "*.json"))
@@ -419,7 +419,7 @@ public sealed class PluginTests
     }
 
     private static string Manifest(string id, string version) =>
-        $$"""{"id":"{{id}}","name":"{{id}}","version":"{{version}}","keyword":"{{id}}","mode":"Run","script":"{{id}}.ps1","scriptMacOS":"{{id}}.ps1"}""";
+        $$"""{"id":"{{id}}","name":"{{id}}","version":"{{version}}","keyword":"{{id}}","mode":"Run","script":"{{id}}.ps1","scriptMacOS":"{{id}}.ps1","scriptLinux":"{{id}}.ps1"}""";
 
     /// <summary>A store on the web in memory: store.json and the packages it names (with their real hashes).</summary>
     private sealed class FakeStore : HttpMessageHandler

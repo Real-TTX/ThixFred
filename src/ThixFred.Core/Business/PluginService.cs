@@ -264,7 +264,7 @@ public static class PluginService
             throw new BusinessException(T("Das Plugin braucht eine Kennung (kleine Buchstaben, Ziffern, „-“) und einen Namen.", "The plugin needs an id (lowercase letters, digits, “-”) and a name."));
         }
 
-        foreach (var script in new[] { manifest.Script, manifest.ScriptWindows, manifest.ScriptMacOS }.Where(script => script is not null))
+        foreach (var script in new[] { manifest.Script, manifest.ScriptWindows, manifest.ScriptMacOS, manifest.ScriptLinux }.Where(script => script is not null))
         {
             var full = Path.GetFullPath(Path.Combine(folder, script!));
             if (!full.StartsWith(Path.GetFullPath(folder) + Path.DirectorySeparatorChar, StringComparison.Ordinal))
@@ -429,7 +429,7 @@ public static class PluginService
     private static PluginInfo FromFolder(string folder)
     {
         var manifest = ReadManifest(folder);
-        var script = OperatingSystem.IsWindows() ? manifest.ScriptWindows ?? manifest.Script : OperatingSystem.IsMacOS() ? manifest.ScriptMacOS ?? manifest.Script : manifest.Script;
+        var script = OperatingSystem.IsWindows() ? manifest.ScriptWindows ?? manifest.Script : OperatingSystem.IsMacOS() ? manifest.ScriptMacOS ?? manifest.Script : manifest.ScriptLinux ?? manifest.Script;
         var path = script is null ? null : Path.GetFullPath(Path.Combine(folder, script));
         var fromStore = File.Exists(Path.Combine(folder, StoreMarkerFile));
         return new PluginInfo

@@ -145,7 +145,7 @@ public sealed class TerminalTests
         }
         else
         {
-            Assert.Equal("/bin/zsh", startInfo.FileName);
+            Assert.Equal(OperatingSystem.IsMacOS() ? "/bin/zsh" : "/bin/bash", startInfo.FileName);
             Assert.Equal(["-l", "-c", "echo \"a & b\" | sort"], startInfo.ArgumentList);
         }
 

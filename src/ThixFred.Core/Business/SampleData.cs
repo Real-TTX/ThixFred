@@ -80,6 +80,7 @@ internal static class SampleData
             Mode = PluginMode.Filter,
             ScriptWindows = "uuid.ps1",
             ScriptMacOS = "uuid.sh",
+            ScriptLinux = "uuid.sh",
         });
         File.WriteAllText(Path.Combine(plugin, "uuid.ps1"), "1..5 | ForEach-Object { [guid]::NewGuid().ToString() }\n");
         File.WriteAllText(Path.Combine(plugin, "uuid.sh"), "#!/bin/bash\nfor i in 1 2 3 4 5; do uuidgen | tr 'A-Z' 'a-z'; done\n");

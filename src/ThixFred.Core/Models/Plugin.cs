@@ -55,7 +55,7 @@ public enum ScriptLanguage
 
 /// <summary>
 /// plugin.json of a plugin folder (store or the user's own). <see cref="Script"/> runs everywhere; <see cref="ScriptWindows"/> and
-/// <see cref="ScriptMacOS"/> replace it on their system.
+/// <see cref="ScriptMacOS"/> and <see cref="ScriptLinux"/> replace it on their system.
 /// </summary>
 public sealed record PluginManifest
 {
@@ -84,6 +84,8 @@ public sealed record PluginManifest
     public string? ScriptWindows { get; init; }
 
     public string? ScriptMacOS { get; init; }
+
+    public string? ScriptLinux { get; init; }
 
     /// <summary>A script that takes longer is stopped.</summary>
     public int TimeoutSeconds { get; init; } = 10;
@@ -188,7 +190,7 @@ public sealed record StoreItem
 
     public string Icon { get; init; } = "plug";
 
-    /// <summary>"windows", "macos": where it runs (empty: everywhere).</summary>
+    /// <summary>"windows", "macos", "linux": where it runs (empty: everywhere).</summary>
     public IReadOnlyList<string> Platforms { get; init; } = [];
 
     /// <summary>The package: a zip (plugin) or a JSON file (theme), relative to the catalog or an absolute https address.</summary>

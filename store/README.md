@@ -22,6 +22,7 @@ Ein Ordner `plugins/<id>/` mit `plugin.json` und den Skripten:
   "script": "uuid.py",                // überall – oder je System:
   "scriptWindows": "uuid.ps1",
   "scriptMacOS": "uuid.sh",
+  "scriptLinux": "uuid.sh",
   "timeoutSeconds": 5
 }
 ```

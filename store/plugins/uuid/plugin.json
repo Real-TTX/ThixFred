@@ -1,7 +1,7 @@
 {
   "id": "uuid",
   "name": "UUID",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "author": "ThixFred",
   "description": "Erzeugt neue UUIDs – Enter kopiert. „uuid 10“ liefert zehn.",
   "keyword": "uuid",
@@ -9,6 +9,7 @@
   "mode": "Filter",
   "scriptWindows": "uuid.ps1",
   "scriptMacOS": "uuid.sh",
+  "scriptLinux": "uuid.sh",
   "timeoutSeconds": 5,
   "homepage": "https://github.com/Real-TTX/ThixFred/tree/main/store/plugins/uuid"
 }

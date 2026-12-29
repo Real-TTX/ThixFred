@@ -1,7 +1,7 @@
 {
   "id": "ip",
   "name": "Meine IP",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "author": "ThixFred",
   "description": "Die öffentliche und die lokalen IP-Adressen – Enter kopiert.",
   "keyword": "ip",
@@ -9,6 +9,7 @@
   "mode": "Filter",
   "scriptWindows": "ip.ps1",
   "scriptMacOS": "ip.sh",
+  "scriptLinux": "ip-linux.sh",
   "timeoutSeconds": 8,
   "homepage": "https://github.com/Real-TTX/ThixFred/tree/main/store/plugins/ip"
 }

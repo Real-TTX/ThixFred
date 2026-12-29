@@ -108,13 +108,14 @@ for (const id of fs.readdirSync(path.join(store, 'plugins')).sort()) {
   const folder = path.join(store, 'plugins', id);
   const manifest = JSON.parse(fs.readFileSync(path.join(folder, 'plugin.json'), 'utf8'));
   if (manifest.id !== id) problems.push(`plugins/${id}: plugin.json has the id "${manifest.id}"`);
-  for (const key of ['script', 'scriptWindows', 'scriptMacOS']) {
+  for (const key of ['script', 'scriptWindows', 'scriptMacOS', 'scriptLinux']) {
     if (manifest[key] && !fs.existsSync(path.join(folder, manifest[key]))) problems.push(`plugins/${id}: ${key} ${manifest[key]} is missing`);
   }
 
   const platforms = [];
   if (manifest.script || manifest.scriptWindows) platforms.push('windows');
   if (manifest.script || manifest.scriptMacOS) platforms.push('macos');
+  if (manifest.script || manifest.scriptLinux) platforms.push('linux');
   const bytes = zip(filesOf(folder));
   fs.writeFileSync(path.join(output, `${id}.zip`), bytes);
   items.push({
