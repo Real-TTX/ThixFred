@@ -93,9 +93,9 @@ public partial class MainWindow : MatWindow
 
         AddHandler(KeyDownEvent, OnPreviewKeyDown, RoutingStrategies.Tunnel);
         UpdateCoordinator.Checked += (_, _) => Ui.Post(RefreshUpdate);
-        SettingsService.Changed += (_, current) => Ui.Post(() => HotkeyCaps.Keys = current.Hotkey);
+        SettingsService.Changed += (_, current) => Ui.Post(() => ShowHotkey(current));
         SyncService.StatusChanged += (_, _) => Ui.Post(RefreshCloudStatus);
-        HotkeyCaps.Keys = settings.Hotkey;
+        ShowHotkey(settings);
         ShowSection(_navPlugins);
         RefreshUpdate();
         RefreshCloudStatus();
@@ -371,6 +371,12 @@ public partial class MainWindow : MatWindow
     }
 
     private void OnOpenLauncherClick(object? sender, RoutedEventArgs e) => App.Instance.ShowLauncher();
+
+    private void ShowHotkey(AppSettings settings)
+    {
+        HotkeyCaps.Keys = HotkeyService.Shown(settings);
+        HotkeyBadge.IsVisible = HotkeyCaps.Keys.Length > 0;
+    }
 
     private void OnHotkeyBadgeClick(object? sender, RoutedEventArgs e) => ShowSettings(SettingsPage.GeneralTab);
 }

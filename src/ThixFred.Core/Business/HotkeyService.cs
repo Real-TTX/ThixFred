@@ -8,17 +8,32 @@ namespace ThixFred.Core.Business;
 
 /// <summary>
 /// The global shortcut that opens the launcher: parsing, display, validation and the registration with the system.
-/// Default: Alt+Space on Windows, Option+Space (stored "Alt+Space") on macOS - the shortcut of most launchers. ThixFred's shortcut takes precedence:
+/// Default: Alt+Space on Windows, Option+Space (stored "Alt+Space") on macOS - the shortcut of most launchers -, Ctrl+Space on Linux, where Alt+Space
+/// opens the menu of a window or the search of the desktop. ThixFred's shortcut takes precedence:
 /// on Windows a keyboard hook swallows it before anyone else sees it, on macOS the Carbon hot key belongs to ThixFred.
 /// </summary>
 public static class HotkeyService
 {
-    public const string DefaultHotkey = "Alt+Space";
+    public static readonly string DefaultHotkey = OperatingSystem.IsLinux() ? "Ctrl+Space" : "Alt+Space";
 
     private static readonly string[] FunctionKeys = Enumerable.Range(1, 12).Select(number => $"F{number}").ToArray();
 
+    private static int _asked;
+
     /// <summary>The shortcut that is registered now (null = none).</summary>
     public static Hotkey? Active { get; private set; }
+
+    /// <summary>Linux under Wayland: the desktop keeps the shortcut and asks the person about a new one.</summary>
+    public static bool IsKeptByDesktop => OperatingSystem.IsLinux() && LinuxDesk.IsWayland;
+
+    /// <summary>False: this desktop keeps no shortcuts for programs (Wayland without the portal); the person makes one in its settings.</summary>
+    public static bool CanChoose { get; private set; } = true;
+
+    /// <summary>There is no shortcut: the desktop keeps none (<see cref="CanChoose"/>), or the person said no.</summary>
+    public static bool IsMissing { get; private set; }
+
+    /// <summary>The shortcut to show: that of the settings, empty when there is none.</summary>
+    public static string Shown(AppSettings settings) => IsMissing ? "" : settings.Hotkey;
 
     /// <summary>Parses "Ctrl+Win+V" (also "Cmd", "Option", "Strg", "Control"); null when it is not a valid shortcut.</summary>
     public static Hotkey? Parse(string? text)
@@ -138,7 +153,7 @@ public static class HotkeyService
     {
         var isFunctionKey = FunctionKeys.Contains(hotkey.Key);
         var modifiers = (hotkey.Control ? 1 : 0) + (hotkey.Alt ? 1 : 0) + (hotkey.Shift ? 1 : 0) + (hotkey.Meta ? 1 : 0);
-        var winAlone = OperatingSystem.IsWindows() && hotkey.Meta && modifiers == 1;
+        var winAlone = !OperatingSystem.IsMacOS() && hotkey.Meta && modifiers == 1;
         var withSpace = hotkey.Key == "Space" && modifiers >= 1 && !(hotkey.Shift && modifiers == 1);
         if (!isFunctionKey && !winAlone && !withSpace && (modifiers < 2 || (!hotkey.Control && !hotkey.Alt && !hotkey.Meta)))
         {
@@ -154,11 +169,19 @@ public static class HotkeyService
         }
     }
 
-    /// <summary>Registers the shortcut of the settings (macOS: call it on the main thread).</summary>
-    public static bool Apply(string text, Action pressed)
+    /// <summary>
+    /// Registers the shortcut of the settings (macOS: call it on the main thread). At once, except on Linux under Wayland: there the desktop keeps it and asks the
+    /// person the first time. <paramref name="isChoice"/>: the person has just chosen it here; without it a no of before counts.
+    /// </summary>
+    public static async Task<bool> ApplyAsync(string text, Action pressed, bool isChoice = false)
     {
         var hotkey = Parse(text) ?? Parse(DefaultHotkey)!;
         Unregister();
+        if (IsKeptByDesktop)
+        {
+            return await AskDesktopAsync(hotkey, pressed, isChoice);
+        }
+
         var registered = Register(hotkey, pressed);
         Active = registered ? hotkey : null;
         Log.Info(registered ? $"Shortcut {Format(hotkey)} registered" : $"Shortcut {Format(hotkey)} could not be registered");
@@ -178,6 +201,7 @@ public static class HotkeyService
         else
         {
             LinuxDesk.Unregister();
+            LinuxShortcut.Unbind();
         }
 
         Active = null;
@@ -197,6 +221,7 @@ public static class HotkeyService
         else
         {
             LinuxDesk.Suspend(suspended);
+            LinuxShortcut.Suspend(suspended);
         }
     }
 
@@ -223,6 +248,55 @@ public static class HotkeyService
         "F9" => 0x65, "F10" => 0x6D, "F11" => 0x67, "F12" => 0x6F,
         _ => throw new ArgumentOutOfRangeException(nameof(key), key, "Unknown key"),
     };
+
+    /// <summary>The shortcut as the desktops of Linux write it (freedesktop.org, "shortcuts"): "CTRL+ALT+v".</summary>
+    internal static string DesktopKeys(Hotkey hotkey) => (hotkey.Control ? "CTRL+" : "") + (hotkey.Alt ? "ALT+" : "") + (hotkey.Shift ? "SHIFT+" : "") + (hotkey.Meta ? "LOGO+" : "") +
+        (hotkey.Key == "Space" || hotkey.Key.Length == 1 ? hotkey.Key.ToLowerInvariant() : hotkey.Key);
+
+    /// <summary>A shortcut in the words of a desktop of Linux ("Press &lt;Control&gt;space" of GNOME, "Ctrl+Space" of Plasma); null when ThixFred does not know the keys. Any shortcut the desktop accepted is right here, also one ThixFred would not take.</summary>
+    internal static Hotkey? FromDesktop(string words) => words.Split(' ', ',').Select(word => Parse(word.Replace("<", "").Replace('>', '+')))
+        .FirstOrDefault(found => found is not null && (found.Control || found.Alt || found.Shift || found.Meta || FunctionKeys.Contains(found.Key))); // else a word like "a"
+
+    /// <summary>
+    /// Wayland: the desktop keeps the shortcut. It asks the person about a new one, who may choose other keys there: those are the shortcut then. After a no the one of before stays.
+    /// </summary>
+    private static async Task<bool> AskDesktopAsync(Hotkey hotkey, Action pressed, bool isChoice)
+    {
+        var turn = ++_asked;
+        var before = SettingsService.Get().DesktopShortcut;
+        var isKnown = before?.Keys == Format(hotkey);
+        if (isKnown && before!.IsRefused && !isChoice)
+        {
+            IsMissing = true;
+            SettingsService.SetDesktopShortcut(before.Keys, before); // tells every window that there is none
+            return false;
+        }
+
+        var shortcut = isKnown && !before!.IsRefused ? before : new DesktopShortcut("open-" + Guid.NewGuid().ToString("N")[..8], Format(hotkey), IsRefused: false);
+        var answer = await BindAsync(shortcut, pressed);
+        var isTaken = answer?.Keys is not null;
+        if (turn == _asked && answer is { Keys: null } && before is { IsRefused: false } && before != shortcut)
+        {
+            shortcut = before;
+            answer = await BindAsync(shortcut, pressed); // the desktop still has it and asks nothing
+        }
+
+        if (turn != _asked)
+        {
+            return true; // another one was chosen meanwhile: its answer counts
+        }
+
+        CanChoose = answer is not null;
+        IsMissing = answer?.Keys is null;
+        var keys = answer?.Keys is { } words && FromDesktop(words) is { } chosen ? Format(chosen) : shortcut.Keys;
+        Active = IsMissing ? null : Parse(keys);
+        SettingsService.SetDesktopShortcut(keys, CanChoose ? shortcut with { Keys = keys, IsRefused = IsMissing } : before);
+        Log.Info(!CanChoose ? "The desktop keeps no shortcuts for programs" : isTaken ? $"The desktop keeps the shortcut {keys}" : $"The desktop did not take the shortcut {Format(hotkey)}");
+        return isTaken;
+    }
+
+    private static Task<LinuxShortcutAnswer?> BindAsync(DesktopShortcut shortcut, Action pressed) =>
+        LinuxShortcut.BindAsync("ThixFred", shortcut.Id, T("ThixFred öffnen", "Open ThixFred"), DesktopKeys(Parse(shortcut.Keys)!), pressed);
 
     private static bool Register(Hotkey hotkey, Action pressed)
     {

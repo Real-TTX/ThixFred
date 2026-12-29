@@ -6,3 +6,6 @@ namespace ThixFred.Core.Models;
 /// Stored as text, e.g. "Ctrl+Win+V" (see <see cref="Business.HotkeyService.Parse"/>).
 /// </summary>
 public sealed record Hotkey(bool Control, bool Alt, bool Shift, bool Meta, string Key);
+
+/// <summary>The shortcut as the desktop of Linux keeps it (Wayland, <see cref="Platform.LinuxShortcut"/>): its id there, the keys it has there, and whether the person said no.</summary>
+public sealed record DesktopShortcut(string Id, string Keys, bool IsRefused);

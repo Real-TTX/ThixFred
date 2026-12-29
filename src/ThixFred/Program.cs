@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using MatDesktop;
 
 namespace ThixFred;
 
@@ -42,6 +43,7 @@ internal static class Program
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<App>()
             .UsePlatformDetect()
+            .UseMatFonts()
             // "Anwendung ins Tray minimieren" on: a launcher lives in the menu bar, the launcher comes and goes with the shortcut and the Dock
             // shows ThixFred only while its settings window is open (TrayBehavior); off: an ordinary app in the Dock;
             // the menu of the program has its own items in German (ausblenden, beenden …: MatAppMenu reads DisableDefaultApplicationMenuItems; no

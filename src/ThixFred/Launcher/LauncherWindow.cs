@@ -71,7 +71,7 @@ public sealed class LauncherWindow : Window
         _themeChanged = (_, _) => Ui.Post(ApplyTheme);
         _settingsChanged = (_, settings) => Ui.Post(() =>
         {
-            _view.KeyHint = HotkeyService.Display(settings.Hotkey);
+            _view.KeyHint = HotkeyService.Display(HotkeyService.Shown(settings));
             ApplyTheme();
         });
         _terminalChanged = (_, _) => OnTerminalChanged();
@@ -79,7 +79,7 @@ public sealed class LauncherWindow : Window
         SettingsService.Changed += _settingsChanged;
         IntegratedTerminal.Changed += _terminalChanged;
         ActualThemeVariantChanged += (_, _) => ApplyTheme();
-        _view.KeyHint = HotkeyService.Display(SettingsService.Get().Hotkey);
+        _view.KeyHint = HotkeyService.Display(HotkeyService.Shown(SettingsService.Get()));
 
         _systemIsDark = (Application.Current?.ActualThemeVariant ?? ThemeVariant.Light) == ThemeVariant.Dark;
         _kind = KindOf(ThemeService.Active(_systemIsDark));
@@ -758,13 +758,22 @@ public sealed class LauncherWindow : Window
             return;
         }
 
-        Dispatcher.UIThread.Post(() =>
+        if (OperatingSystem.IsLinux())
+        {
+            // X11 tells late who has the keyboard, and the launcher may have it back already: only one that stays without it hides
+            DispatcherTimer.RunOnce(HideIfLeft, TimeSpan.FromMilliseconds(250));
+            return;
+        }
+
+        Dispatcher.UIThread.Post(HideIfLeft, DispatcherPriority.Background);
+
+        void HideIfLeft()
         {
             if (!IsActive && IsVisible)
             {
                 HideLauncher();
             }
-        }, DispatcherPriority.Background);
+        }
     }
 
     /// <summary>Centred on the screen with the mouse (Windows) or the current one, its top at a fifth of the height.</summary>

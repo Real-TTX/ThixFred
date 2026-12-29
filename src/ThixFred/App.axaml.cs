@@ -126,7 +126,7 @@ public partial class App : Application
         // "Anwendung ins Tray minimieren": the icon only while it is on (Einstellungen › Allgemein changes it at once)
         TrayBehavior.ApplyTrayIcon();
         SettingsService.Changed += (_, _) => Ui.Post(TrayBehavior.ApplyTrayIcon);
-        var hotkeyRegistered = RegisterHotkey();
+        var hotkey = RegisterHotkeyAsync();
         SyncService.Start();
         _ = Task.Run(StoreService.WarmUpAsync); // the search then knows the keywords of the store ("ip" offers to install it)
 
@@ -145,16 +145,7 @@ public partial class App : Application
             Dispatcher.UIThread.Post(() => ShowLauncher(), DispatcherPriority.Background);
         }
 
-        if (!SettingsService.Get().WelcomeShown)
-        {
-            SettingsService.Remember(settings => settings with { WelcomeShown = true });
-            _trayIcon.ShowNotification(T("ThixFred ist bereit", "ThixFred is ready"), F("Öffne den Launcher jederzeit mit {0}.", "Open the launcher any time with {0}.", HotkeyService.Display(SettingsService.Get().Hotkey)));
-        }
-
-        if (!hotkeyRegistered)
-        {
-            _trayIcon.ShowNotification(T("Tastenkürzel nicht verfügbar", "Shortcut not available"), T("Das Tastenkürzel ließ sich nicht anmelden – bitte unter Einstellungen ein anderes wählen.", "The shortcut could not be registered – please choose another one in Settings."), isWarning: true);
-        }
+        _ = TellAboutHotkeyAsync(hotkey, showAgain: !startInBackground);
 
         // Crashed or hung last time: say so, with the report.
         Dispatcher.UIThread.Post(() => Dialogs.ProblemReportDialog.ShowUnseen(), DispatcherPriority.Background);
@@ -200,8 +191,39 @@ public partial class App : Application
         };
     }
 
-    /// <summary>Registers the global shortcut of the settings (again after a change).</summary>
-    public bool RegisterHotkey() => HotkeyService.Apply(SettingsService.Get().Hotkey, OnHotkeyPressed);
+    /// <summary>Registers the global shortcut of the settings (again after a change: <paramref name="isChoice"/>); done at once, except where a desktop of Linux asks the person first.</summary>
+    public Task<bool> RegisterHotkeyAsync(bool isChoice = false) => HotkeyService.ApplyAsync(SettingsService.Get().Hotkey, OnHotkeyPressed, isChoice);
+
+    /// <summary>After the start: with which shortcut the launcher opens (the first time), or that it has none. The question of a desktop of Linux hid the launcher: it comes back.</summary>
+    private async Task TellAboutHotkeyAsync(Task<bool> registration, bool showAgain)
+    {
+        var wasAsked = !registration.IsCompleted;
+        var isRegistered = await registration;
+        if (_isExiting)
+        {
+            return;
+        }
+
+        var isFirstStart = !SettingsService.Get().WelcomeShown;
+        if (isFirstStart)
+        {
+            SettingsService.Remember(settings => settings with { WelcomeShown = true });
+            _trayIcon?.ShowNotification(T("ThixFred ist bereit", "ThixFred is ready"), !HotkeyService.CanChoose
+                ? F("Lege in den Einstellungen deines Desktops ein Tastenkürzel für {0} an.", "Create a shortcut for {0} in the settings of your desktop.", ExecutablePath)
+                : HotkeyService.IsMissing ? T("Wähle unter Einstellungen ein Tastenkürzel.", "Choose a shortcut in Settings.")
+                : F("Öffne den Launcher jederzeit mit {0}.", "Open the launcher any time with {0}.", HotkeyService.Display(SettingsService.Get().Hotkey)));
+        }
+
+        if (!isRegistered && !HotkeyService.IsMissing)
+        {
+            _trayIcon?.ShowNotification(T("Tastenkürzel nicht verfügbar", "Shortcut not available"), T("Das Tastenkürzel ließ sich nicht anmelden – bitte unter Einstellungen ein anderes wählen.", "The shortcut could not be registered – please choose another one in Settings."), isWarning: true);
+        }
+
+        if (wasAsked && showAgain && isFirstStart)
+        {
+            ShowLauncher();
+        }
+    }
 
     /// <summary>The shortcut (Windows: a thread-pool thread, macOS: the main thread): show or hide the launcher.</summary>
     private void OnHotkeyPressed()

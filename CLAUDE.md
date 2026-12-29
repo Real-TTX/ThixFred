@@ -5,7 +5,7 @@ Guidance for working in this repository. Keep it in sync with the code: update i
 ## What ThixFred is
 
 A **launcher for Windows, macOS and Linux** (an alternative to Alfred, focused on launching): a global shortcut (default `Alt+Space`,
-on macOS ⌥Space) opens one search field above everything; it starts and closes programs, calculates, runs `>commands` in a
+on macOS ⌥Space, on Linux `Ctrl+Space`: Alt+Space is the window menu there) opens one search field above everything; it starts and closes programs, calculates, runs `>commands` in a
 terminal, opens addresses and web searches, runs system commands – and whatever plugins and the user's scripts do. Themes for
 the launcher, a store of plugins and themes, and the **MatCloud** (the cloud of all Thix apps, sibling
 repository `../MatCloud`, port 4950; ThixFred uses its *general sync*, app id `fred`) for the configuration. Tray / menu bar,
@@ -35,9 +35,11 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 - `ThixFred.exe --self-test <report>` checks the published (trimmed) program; CI runs it after every Windows publish.
 - **Linux** (x86-64): `scripts/package-linux.sh` builds `ThixFred-linux-x64.tar.gz` with its `install.sh` (no root,
   `~/.local/opt/ThixFred`; the app's own values in `scripts/linux-app.conf`), `scripts/smoke-linux.sh` installs and starts it on
-  an empty desktop in the CI job `linux`. The programs are the .desktop files (`LinuxApps`). The global shortcut needs an X11
-  session (`LinuxDesk`): Wayland lets no program do that. The three scripts and `LinuxApp.cs`, `LinuxDesk.cs` are COPIES from
-  MatLauncher (`tools/linux`; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run
+  an empty desktop in the CI job `linux`. The programs are the .desktop files (`LinuxApps`). The global shortcut: ThixFred takes
+  it itself in an X11 session (`LinuxDesk`); under Wayland the desktop keeps it (`LinuxShortcut`, the portal GlobalShortcuts; `AppSettings.DesktopShortcut` =
+  its id, the keys the person chose there, whether they refused), it asks once per id – a new id only after a change in the settings – and a desktop without
+  the portal gets a hint with the path of the program instead of the recorder (`HotkeyService.CanChoose`). The three scripts and `LinuxApp.cs`, `LinuxDesk.cs`,
+  `LinuxShortcut.cs` are COPIES from MatLauncher (`tools/linux`; package, places and limits: its docs/LINUX.md): never edit them here, change them there and run
   `node tools/linux/copy.mjs ../ThixFred`.
 - `THIXFRED_DATA_DIR=<folder>` runs an own instance with its own data (never meets the installed one).
 - Icons: `cd tools && npm install && node render-icons.js` renders `branding/*.svg` (Playwright's headless shell) into `branding/png` and
@@ -45,7 +47,7 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
 - Store: `node tools/store-build.js <folder>` builds `store/` into `store.json` + packages (deterministic zips, SHA-256).
 - **MatDesktop** (`src/ThixFred/MatDesktop/`) and **the MatCloud contract** (`src/ThixFred.Core/MatCloud/`) are COPIES: never edit
   them here (tests hold them to their `matdesktop.version` / `matcloud.version`). MatDesktop: copy again from MatDesign
-  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.6.2); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
+  (`node tools/matdesktop-copy.js <path>/ThixFred/src/ThixFred` there; now 0.6.7); contract: `node ../MatCloud/tools/contract-copy.js src/ThixFred.Core`.
   The menu of the program on macOS (MatAppMenu: `DisableDefaultApplicationMenuItems = true` in the `MacOSPlatformOptions` of `Program.BuildAvaloniaApp` – not `UseMatAppMenu()`, which those options would undo – and `MatAppMenu.Install` in `App.Initialize`): „Über ThixFred“ opens the About page, „Einstellungen …“ (⌘,) the settings page of the settings window (`App.RunCommand(AppCommand.About / Settings)`, as the tray does); „ThixFred beenden“ (⌘Q) = `ExitApplication`, the tray's Beenden.
 - **Texts: German and English.** Every text a person reads is a pair, German first: `T("Speichern", "Save")` / `F("{0} Programme", "{0} programs", n)`
   in `src/ThixFred` (global static using of `MatDesktop.MatLanguage`), the same in `src/ThixFred.Core` (`CoreLanguage`), `{mat:T Speichern, Save}` in AXAML.

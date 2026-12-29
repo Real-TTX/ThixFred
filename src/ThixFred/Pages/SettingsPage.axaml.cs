@@ -38,12 +38,14 @@ public partial class SettingsPage : UserControl
         TerminalChoiceBox.ItemsSource = TerminalService.Choices.Select(TerminalService.DisplayName).ToList();
         StoreAppsRow.IsVisible = OperatingSystem.IsWindows();
 
-        HotkeyRecorder.Recorded += (_, text) => Apply(() =>
+        HotkeyRecorder.Recorded += (_, text) => _ = ApplyAsync(async () =>
         {
             SettingsService.SetHotkey(text);
-            if (!App.Instance.RegisterHotkey())
+            if (!await App.Instance.RegisterHotkeyAsync(isChoice: true))
             {
-                throw new BusinessException(T("Das Tastenkürzel ist schon von einer anderen App belegt.", "This shortcut is already taken by another app."), nameof(AppSettings.Hotkey));
+                throw new BusinessException(HotkeyService.IsKeptByDesktop
+                    ? T("Dein Desktop hat das Tastenkürzel nicht übernommen.", "Your desktop did not take the shortcut.")
+                    : T("Das Tastenkürzel ist schon von einer anderen App belegt.", "This shortcut is already taken by another app."), nameof(AppSettings.Hotkey));
             }
         });
         AutostartSwitch.IsCheckedChanged += (_, _) => Apply(() =>
@@ -121,9 +123,17 @@ public partial class SettingsPage : UserControl
             var locked = AccessPolicy.IsConfigurationLocked;
             PolicyNote.IsVisible = locked || AccessPolicy.IsCloudDisabled || AccessPolicy.AreUpdatesDisabled;
 
-            HotkeyRecorder.Hotkey = settings.Hotkey;
+            HotkeyRecorder.Hotkey = HotkeyService.Shown(settings);
+            HotkeyRecorder.IsVisible = HotkeyService.CanChoose;
+            if (OperatingSystem.IsLinux())
+            {
+                HotkeyRow.Description = !HotkeyService.CanChoose
+                    ? F("Lege in den Einstellungen deines Desktops ein Tastenkürzel für {0} an.", "Create a shortcut for {0} in the settings of your desktop.", App.ExecutablePath)
+                    : T("Öffnet den Launcher aus jeder App.", "Opens the launcher from any app.");
+            }
+
             HotkeyRecorder.IsEnabled = HotkeyResetButton.IsEnabled = !locked;
-            HotkeyResetButton.IsVisible = settings.Hotkey != HotkeyService.DefaultHotkey;
+            HotkeyResetButton.IsVisible = HotkeyService.CanChoose && HotkeyService.Shown(settings) != HotkeyService.DefaultHotkey;
             AutostartSwitch.IsChecked = AutostartService.IsEnabled();
             AutostartSwitch.IsEnabled = AutostartService.IsSupported && !locked;
             TraySwitch.IsChecked = settings.MinimizeToTray;
@@ -273,10 +283,10 @@ public partial class SettingsPage : UserControl
         }
     }
 
-    private void OnHotkeyResetClick(object? sender, RoutedEventArgs e) => Apply(() =>
+    private void OnHotkeyResetClick(object? sender, RoutedEventArgs e) => _ = ApplyAsync(async () =>
     {
         SettingsService.SetHotkey(HotkeyService.DefaultHotkey);
-        App.Instance.RegisterHotkey();
+        await App.Instance.RegisterHotkeyAsync(isChoice: true);
     });
 
     /// <summary>The first way: MatCloud shows a code, the browser opens, the person confirms it there; ThixFred waits (Abbrechen ends it).</summary>

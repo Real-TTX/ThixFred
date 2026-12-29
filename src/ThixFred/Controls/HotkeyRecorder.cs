@@ -20,6 +20,7 @@ public sealed class HotkeyRecorder : Button
 
     private readonly KeyCaps _caps = new();
     private readonly TextBlock _prompt = new() { Text = T("Tastenkombination drücken … (Esc: abbrechen)", "Press a key combination … (Esc: cancel)"), VerticalAlignment = VerticalAlignment.Center, IsVisible = false };
+    private readonly TextBlock _none = new() { Text = T("Tastenkürzel wählen", "Choose a shortcut"), VerticalAlignment = VerticalAlignment.Center };
     private bool _isRecording;
 
     static HotkeyRecorder()
@@ -29,7 +30,7 @@ public sealed class HotkeyRecorder : Button
 
     public HotkeyRecorder()
     {
-        Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _caps, _prompt } };
+        Content = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 8, Children = { _caps, _none, _prompt } };
         MinWidth = 180;
         AutomationProperties.SetName(this, T("Tastenkürzel aufnehmen", "Record shortcut"));
         ToolTip.SetTip(this, T("Klicken und die neue Tastenkombination drücken", "Click and press the new key combination"));
@@ -116,8 +117,8 @@ public sealed class HotkeyRecorder : Button
     {
         _isRecording = true;
         HotkeyService.Suspend(true);
-        _caps.IsVisible = false;
         _prompt.IsVisible = true;
+        Refresh();
         this.Use(BorderBrushProperty, "Mat.Accent");
         Focus();
     }
@@ -126,12 +127,17 @@ public sealed class HotkeyRecorder : Button
     {
         _isRecording = false;
         HotkeyService.Suspend(false);
-        _caps.IsVisible = true;
         _prompt.IsVisible = false;
+        Refresh();
         ClearValue(BorderBrushProperty);
     }
 
-    private void Refresh() => _caps.Keys = Hotkey;
+    private void Refresh()
+    {
+        _caps.Keys = Hotkey;
+        _caps.IsVisible = !_isRecording && Hotkey.Length > 0;
+        _none.IsVisible = !_isRecording && Hotkey.Length == 0;
+    }
 
     /// <summary>The supported keys by name (letters, digits, F1-F12, Space, Insert); null for anything else.</summary>
     internal static string? KeyName(Key key) => key switch

@@ -31,6 +31,9 @@ public static class SettingsService
         return Update(settings => settings with { Hotkey = HotkeyService.Format(hotkey) });
     }
 
+    /// <summary>What the desktop of Linux keeps (only <see cref="HotkeyService"/>); the keys the person chose there are the shortcut. No configuration lock: the desktop decides.</summary>
+    internal static AppSettings SetDesktopShortcut(string hotkey, DesktopShortcut? shortcut) => Save(settings => settings with { Hotkey = hotkey, DesktopShortcut = shortcut });
+
     /// <summary>A folder searched for programs in addition to the Start menu / Applications.</summary>
     public static AppSettings AddAppFolder(string folder)
     {
@@ -119,7 +122,11 @@ public static class SettingsService
     private static void Validate(AppSettings settings)
     {
         var hotkey = HotkeyService.Parse(settings.Hotkey) ?? throw new BusinessException(T("Dieses Tastenkürzel wird nicht unterstützt.", "This shortcut is not supported."), nameof(AppSettings.Hotkey));
-        HotkeyService.Validate(hotkey);
+        if (settings.Hotkey != settings.DesktopShortcut?.Keys) // what the person chose at the desktop of Linux is theirs
+        {
+            HotkeyService.Validate(hotkey);
+        }
+
         if (settings.MaxResults is < 3 or > 20)
         {
             throw new BusinessException(T("Es werden 3 bis 20 Ergebnisse gezeigt.", "3 to 20 results are shown."), nameof(AppSettings.MaxResults));

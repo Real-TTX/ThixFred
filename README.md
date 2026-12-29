@@ -59,7 +59,7 @@ die **MatCloud**, damit ThixFred auf allen deinen Computern gleich eingerichtet 
 
 | Taste | Wirkung |
 |---|---|
-| `Alt + Leertaste` / `⌥ Leertaste` | Launcher öffnen / schließen (global, einstellbar) |
+| `Alt + Leertaste` / `⌥ Leertaste` / unter Linux `Strg + Leertaste` | Launcher öffnen / schließen (global, einstellbar) |
 | tippen | suchen |
 | `↑` `↓` `Bild↑` `Bild↓` | Ergebnis wählen |
 | `Enter` / Klick | ausführen (öffnen, kopieren, im Terminal ausführen …) |
@@ -120,7 +120,7 @@ minimieren“ ist es eine gewöhnliche App im Dock). Die App ist (noch) ad hoc s
 die Adresse eingeben und **„Im Browser anmelden“**: ThixFred zeigt einen Code und öffnet die Seite der Cloud; dort anmelden
 und bestätigen. Alternativ mit Benutzername und Passwort.
 
-- **Linux** (x64): `ThixFred-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Volle Funktion in einer X11-Sitzung, unter Wayland eingeschränkt.
+- **Linux** (x64): `ThixFred-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Unter Wayland hält der Desktop das Tastenkürzel: Er fragt beim ersten Start einmal danach (GNOME ab 48, KDE Plasma); auf anderen Desktops legst du es in deren Einstellungen an.
 
 ## Versionen, Kanäle, Updates
 

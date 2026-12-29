@@ -36,6 +36,9 @@ public sealed record AppSettings
     /// <summary>The global shortcut that opens the launcher: "Alt+Space" (Windows) or "Alt+Space" = ⌥ Space (macOS).</summary>
     public string Hotkey { get; init; } = Business.HotkeyService.DefaultHotkey;
 
+    /// <summary>Linux under Wayland: what the desktop answered for <see cref="Hotkey"/> (null: not asked yet, or it keeps no shortcuts).</summary>
+    public DesktopShortcut? DesktopShortcut { get; init; }
+
     /// <summary>The look of the settings window.</summary>
     public ThemeChoice Theme { get; init; } = ThemeChoice.System;
 

@@ -363,6 +363,15 @@ public sealed class PluginTests
     }
 
     [Fact]
+    public void A_shortcut_chosen_at_the_desktop_of_Linux_does_not_stand_in_the_way_of_the_other_settings()
+    {
+        using var data = new TestData();
+        SettingsService.SetDesktopShortcut("Ctrl+K", new DesktopShortcut("open-1", "Ctrl+K", IsRefused: false));
+        Assert.Equal("Ctrl+K", SettingsService.Update(settings => settings with { MaxResults = 5 }).Hotkey);
+        Assert.Throws<BusinessException>(() => SettingsService.SetHotkey("Ctrl+V")); // the own rule for the own field
+    }
+
+    [Fact]
     public void The_window_place_and_mode_are_remembered_and_a_strange_mode_is_normal()
     {
         using var data = new TestData();
@@ -398,9 +407,27 @@ public sealed class PluginTests
     [Fact]
     public void The_default_hotkey_is_alt_space_and_reads_in_german()
     {
-        Assert.Equal("Alt+Space", HotkeyService.DefaultHotkey);
+        Assert.Equal(OperatingSystem.IsLinux() ? "Ctrl+Space" : "Alt+Space", HotkeyService.DefaultHotkey);
         Assert.Equal(OperatingSystem.IsMacOS() ? "⌥Leertaste" : "Alt + Leertaste", HotkeyService.Display("Alt+Space"));
     }
+
+    [Theory]
+    [InlineData("Press <Control>space", "Ctrl+Space")] // GNOME
+    [InlineData("Press <Control><Alt>v", "Ctrl+Alt+V")]
+    [InlineData("Press <Shift><Control>F5", "Ctrl+Shift+F5")]
+    [InlineData("Ctrl+Space", "Ctrl+Space")] // Plasma
+    [InlineData("Strg+Umschalt+F5", "Ctrl+Shift+F5")]
+    [InlineData("Press a or something else", null)]
+    [InlineData("", null)]
+    public void A_desktop_of_Linux_names_its_shortcut_in_its_own_words(string words, string? keys) =>
+        Assert.Equal(keys, HotkeyService.FromDesktop(words) is { } hotkey ? HotkeyService.Format(hotkey) : null);
+
+    [Theory]
+    [InlineData("Ctrl+Space", "CTRL+space")]
+    [InlineData("Ctrl+Alt+V", "CTRL+ALT+v")]
+    [InlineData("Ctrl+Shift+F5", "CTRL+SHIFT+F5")]
+    [InlineData("Ctrl+Win+1", "CTRL+LOGO+1")]
+    public void It_is_asked_for_a_shortcut_in_the_words_of_the_portal(string text, string keys) => Assert.Equal(keys, HotkeyService.DesktopKeys(HotkeyService.Parse(text)!));
 
     [Fact]
     public void Icons_are_written_as_png()

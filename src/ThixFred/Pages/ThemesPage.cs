@@ -312,7 +312,7 @@ public sealed class ThemeEditPage : UserControl
         // the preview with sample results above the tabs: every change shows at once
         _preview.ShowResults(SampleResults());
         _preview.SearchBox.Text = "vis";
-        _preview.KeyHint = HotkeyService.Display(SettingsService.Get().Hotkey);
+        _preview.KeyHint = HotkeyService.Display(HotkeyService.Shown(SettingsService.Get()));
         var previewHost = new Border
         {
             Padding = new Thickness(20),
