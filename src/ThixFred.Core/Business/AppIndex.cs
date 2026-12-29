@@ -8,7 +8,7 @@ namespace ThixFred.Core.Business;
 /// <summary>What an entry of the program index is.</summary>
 public enum AppEntryKind
 {
-    /// <summary>A shortcut of the Start menu or the desktop (.lnk, .appref-ms, .url).</summary>
+    /// <summary>A shortcut of the Start menu or the desktop (.lnk, .appref-ms, .url), or an entry of the menu of Linux (.desktop).</summary>
     Shortcut = 0,
 
     /// <summary>A program file (.exe) of an extra folder.</summary>
@@ -68,6 +68,7 @@ public sealed record AppEntry
 ///   Windows: the Start menu of the user and of all users, the desktops, extra folders, the apps of the Microsoft Store and a
 ///            list of system settings and tools.
 ///   macOS:   the .app bundles of /Applications, /System/Applications, ~/Applications (two levels deep), extra folders.
+///   Linux:   the entries of the menu (.desktop) of the system, the person, Flatpak and Snap, extra folders.
 /// </summary>
 public static class AppIndex
 {
@@ -213,7 +214,7 @@ public static class AppIndex
             return MacApps.Scan(settings.ExtraAppFolders);
         }
 
-        return [];
+        return LinuxApps.Scan(settings.ExtraAppFolders);
     }
 
     private static void SetEntries(List<AppEntry> entries)
@@ -236,7 +237,7 @@ public static class AppIndex
     /// <summary>A new or removed shortcut / app: scan again two seconds after the last change (installers write many files).</summary>
     private static void Watch()
     {
-        var folders = OperatingSystem.IsWindows() ? WindowsApps.WatchedFolders() : OperatingSystem.IsMacOS() ? MacApps.WatchedFolders() : [];
+        var folders = OperatingSystem.IsWindows() ? WindowsApps.WatchedFolders() : OperatingSystem.IsMacOS() ? MacApps.WatchedFolders() : LinuxApps.WatchedFolders();
         foreach (var folder in folders.Where(Directory.Exists))
         {
             try

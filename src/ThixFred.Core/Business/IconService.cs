@@ -139,7 +139,7 @@ public static class IconService
             return target;
         }
 
-        return OperatingSystem.IsMacOS() ? ExtractMac(source, target) : null;
+        return OperatingSystem.IsMacOS() ? ExtractMac(source, target) : Platform.LinuxApps.ExtractIcon(source, target);
     }
 
     /// <summary>macOS: CFBundleIconFile of the bundle's Info.plist, converted by sips (Apps with only an asset catalog keep the symbol).</summary>

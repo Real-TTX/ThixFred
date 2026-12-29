@@ -17,7 +17,7 @@ public static class CommandShell
         var startInfo = OperatingSystem.IsWindows()
             // "/s /c" takes everything between the first and the last quote as it is: no escaping of the user's quotes
             ? new ProcessStartInfo("cmd.exe") { Arguments = $"/d /s /c \"chcp 65001 >nul & {command}\"" }
-            : new ProcessStartInfo("/bin/zsh") { ArgumentList = { "-l", "-c", command } };
+            : new ProcessStartInfo(OperatingSystem.IsMacOS() ? "/bin/zsh" : "/bin/bash") { ArgumentList = { "-l", "-c", command } };
         startInfo.WorkingDirectory = workingDirectory;
         startInfo.UseShellExecute = false;
         startInfo.CreateNoWindow = true;

@@ -47,9 +47,10 @@ public static class ScriptService
         _ => language.ToString(),
     };
 
-    /// <summary>The languages of this system first (PowerShell on Windows, Zsh on macOS).</summary>
+    /// <summary>The languages of this system first (PowerShell on Windows, Zsh on macOS, Bash on Linux).</summary>
     public static IReadOnlyList<ScriptLanguage> Languages => OperatingSystem.IsMacOS()
         ? [ScriptLanguage.Zsh, ScriptLanguage.Bash, ScriptLanguage.Python, ScriptLanguage.JavaScript, ScriptLanguage.PowerShell]
+        : OperatingSystem.IsLinux() ? [ScriptLanguage.Bash, ScriptLanguage.Python, ScriptLanguage.JavaScript, ScriptLanguage.Zsh, ScriptLanguage.PowerShell]
         : [ScriptLanguage.PowerShell, ScriptLanguage.Batch, ScriptLanguage.Python, ScriptLanguage.JavaScript, ScriptLanguage.Bash];
 
     public static ScriptLanguage? LanguageOf(string path) => Path.GetExtension(path).ToLowerInvariant() switch

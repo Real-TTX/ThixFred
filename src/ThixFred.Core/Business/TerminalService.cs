@@ -9,6 +9,7 @@ namespace ThixFred.Core.Business;
 ///   Windows: Windows Terminal with PowerShell when it is installed (Automatisch), else PowerShell / the command prompt in its
 ///            own window; Umschalt+Enter starts it with administrator rights.
 ///   macOS:   Terminal or iTerm (AppleScript "do script" / "write text").
+///   Linux:   the terminal of the desktop.
 /// The last commands are remembered (<see cref="UsageService"/>): "&gt;" alone lists them.
 /// </summary>
 public static class TerminalService
@@ -16,6 +17,7 @@ public static class TerminalService
     /// <summary>The terminals this system offers in the settings.</summary>
     public static IReadOnlyList<TerminalChoice> Choices => OperatingSystem.IsMacOS()
         ? [TerminalChoice.Automatic, TerminalChoice.MacTerminal, TerminalChoice.ITerm]
+        : OperatingSystem.IsLinux() ? [TerminalChoice.Automatic]
         : [TerminalChoice.Automatic, TerminalChoice.WindowsTerminal, TerminalChoice.PowerShell, TerminalChoice.CommandPrompt];
 
     public static string DisplayName(TerminalChoice choice) => choice switch
@@ -25,7 +27,8 @@ public static class TerminalService
         TerminalChoice.CommandPrompt => T("Eingabeaufforderung (cmd)", "Command Prompt (cmd)"),
         TerminalChoice.MacTerminal => "Terminal",
         TerminalChoice.ITerm => "iTerm",
-        _ => OperatingSystem.IsMacOS() ? T("Automatisch (Terminal)", "Automatic (Terminal)") : T("Automatisch (Windows Terminal, sonst PowerShell)", "Automatic (Windows Terminal, else PowerShell)"),
+        _ => OperatingSystem.IsMacOS() ? T("Automatisch (Terminal)", "Automatic (Terminal)")
+            : OperatingSystem.IsLinux() ? T("Automatisch (Terminal des Systems)", "Automatic (the system’s terminal)") : T("Automatisch (Windows Terminal, sonst PowerShell)", "Automatic (Windows Terminal, else PowerShell)"),
     };
 
     /// <summary>Runs <paramref name="command"/> in the chosen terminal; <paramref name="asAdministrator"/> on Windows with elevation.</summary>
@@ -44,6 +47,10 @@ public static class TerminalService
             if (OperatingSystem.IsMacOS())
             {
                 RunMac(text, choice);
+            }
+            else if (OperatingSystem.IsLinux())
+            {
+                RunLinux(text);
             }
             else
             {
@@ -93,6 +100,20 @@ public static class TerminalService
     }
 
     private static void RunMac(string command, TerminalChoice choice) => Shell.Start("/usr/bin/osascript", "-e", MacScript(command, choice));
+
+    /// <summary>The command, then the person's own shell: the window stays open.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    private static void RunLinux(string command)
+    {
+        string[] arguments = ["sh", "-c", command + "\nexec \"${SHELL:-/bin/sh}\""];
+        if (Shell.StartForTests is { } start)
+        {
+            start("terminal", arguments);
+            return;
+        }
+
+        LinuxApp.StartTerminal(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), arguments);
+    }
 
     /// <summary>Windows command-line quoting for the one call that needs a single string (runas).</summary>
     private static string Quote(string argument) =>

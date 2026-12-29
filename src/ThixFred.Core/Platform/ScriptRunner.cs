@@ -32,7 +32,7 @@ internal static class ScriptRunner
             ".ps1" => Shell.FindProgram(OperatingSystem.IsWindows() ? "pwsh.exe" : "pwsh") ?? (OperatingSystem.IsWindows() ? "powershell.exe" : null),
             ".cmd" or ".bat" => OperatingSystem.IsWindows() ? "cmd.exe" : null,
             ".sh" => OperatingSystem.IsWindows() ? Shell.FindProgram("bash.exe") : "/bin/bash",
-            ".zsh" => OperatingSystem.IsWindows() ? null : "/bin/zsh",
+            ".zsh" => OperatingSystem.IsWindows() ? null : OperatingSystem.IsMacOS() ? "/bin/zsh" : Shell.FindProgram("zsh"),
             ".py" => OperatingSystem.IsWindows() ? Shell.FindProgram("python.exe") ?? Shell.FindProgram("py.exe") : Shell.FindProgram("python3"),
             ".js" => Shell.FindProgram(OperatingSystem.IsWindows() ? "node.exe" : "node"),
             ".exe" => OperatingSystem.IsWindows() ? scriptPath : null,

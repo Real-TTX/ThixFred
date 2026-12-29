@@ -36,7 +36,7 @@ public static class ProcessService
             return _cache.Apps;
         }
 
-        var apps = OperatingSystem.IsMacOS() ? MacRunningApps.List() : OperatingSystem.IsWindows() ? ListWindows() : [];
+        var apps = OperatingSystem.IsMacOS() ? MacRunningApps.List() : OperatingSystem.IsWindows() ? ListWindows() : ListLinux();
         _cache = (DateTime.UtcNow, apps);
         return apps;
     }
@@ -73,7 +73,7 @@ public static class ProcessService
             {
                 process.Kill(entireProcessTree: false);
             }
-            else if (!process.CloseMainWindow())
+            else if (OperatingSystem.IsLinux() ? !Platform.LinuxDesk.Close(processId) : !process.CloseMainWindow())
             {
                 throw new BusinessException(F("{0} lässt sich nicht schließen – mit Umschalt+Enter sofort beenden.", "{0} cannot be closed – Shift+Enter quits it at once.", process.ProcessName));
             }
@@ -92,6 +92,25 @@ public static class ProcessService
         {
             throw new BusinessException(T("Das Programm läuft nicht mehr.", "The program is no longer running."));
         }
+    }
+
+    private static IReadOnlyList<RunningApp> ListLinux()
+    {
+        var apps = new List<RunningApp>();
+        foreach (var (id, title) in Platform.LinuxDesk.Windows().DistinctBy(window => window.Process).Where(window => window.Process != Environment.ProcessId))
+        {
+            try
+            {
+                using var process = Process.GetProcessById(id);
+                apps.Add(new RunningApp(id, process.ProcessName, title, process.MainModule?.FileName));
+            }
+            catch (Exception exception) when (exception is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception)
+            {
+                // it ended meanwhile, or belongs to somebody else
+            }
+        }
+
+        return apps;
     }
 
     [System.Runtime.Versioning.SupportedOSPlatform("windows")]

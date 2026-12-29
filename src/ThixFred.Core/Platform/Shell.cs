@@ -23,6 +23,12 @@ internal static partial class Shell
             return;
         }
 
+        if (OperatingSystem.IsLinux())
+        {
+            OpenLinux(target);
+            return;
+        }
+
         if (StartForTests is { } start)
         {
             start(target, []);
@@ -45,6 +51,10 @@ internal static partial class Shell
         else if (OperatingSystem.IsWindows())
         {
             Start("explorer.exe", $"/select,{path}");
+        }
+        else
+        {
+            Start("xdg-open", Path.GetDirectoryName(path) ?? path); // no way to show a file that every file manager knows
         }
     }
 
@@ -140,6 +150,10 @@ internal static partial class Shell
         {
             RunMac(command);
         }
+        else
+        {
+            RunLinux(command);
+        }
     }
 
     private static void RunWindows(SystemCommand command)
@@ -200,6 +214,58 @@ internal static partial class Shell
                 break;
             case SystemCommand.EmptyTrash:
                 Start("/usr/bin/osascript", "-e", "tell application \"Finder\" to empty trash");
+                break;
+        }
+    }
+
+    /// <summary>A program of the menu (.desktop) starts through gio, everything else through the program the desktop has for it.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    private static void OpenLinux(string target)
+    {
+        if (target.EndsWith(".desktop", StringComparison.Ordinal) && File.Exists(target))
+        {
+            Start("gio", "launch", target);
+        }
+        else if (File.Exists(target) && (File.GetUnixFileMode(target) & UnixFileMode.UserExecute) != 0 && IsProgram(target))
+        {
+            Start(target);
+        }
+        else
+        {
+            Start("xdg-open", target);
+        }
+    }
+
+    /// <summary>An ELF program or a script with "#!": on a stick with FAT every file may be executed.</summary>
+    [System.Runtime.Versioning.SupportedOSPlatform("linux")]
+    private static bool IsProgram(string file)
+    {
+        using var stream = File.OpenRead(file);
+        Span<byte> head = stackalloc byte[4];
+        return stream.Read(head) == 4 && (head.SequenceEqual("\u007fELF"u8) || head.StartsWith("#!"u8));
+    }
+
+    private static void RunLinux(SystemCommand command)
+    {
+        switch (command)
+        {
+            case SystemCommand.Lock:
+                Start("loginctl", "lock-session");
+                break;
+            case SystemCommand.Sleep:
+                Start("systemctl", "suspend");
+                break;
+            case SystemCommand.SignOut:
+                Start("loginctl", "terminate-user", Environment.UserName);
+                break;
+            case SystemCommand.Restart:
+                Start("systemctl", "reboot");
+                break;
+            case SystemCommand.ShutDown:
+                Start("systemctl", "poweroff");
+                break;
+            case SystemCommand.EmptyTrash:
+                Start("gio", "trash", "--empty");
                 break;
         }
     }
