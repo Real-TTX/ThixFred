@@ -2,7 +2,7 @@
 
 # ThixFred
 
-**Der Launcher für Windows und macOS** – ein Tastenkürzel, ein Suchfeld, sofort da. Programme starten und beenden, rechnen,
+**Der Launcher für Windows, macOS und Linux** – ein Tastenkürzel, ein Suchfeld, sofort da. Programme starten und beenden, rechnen,
 Befehle im Terminal ausführen, im Web suchen; dazu Themes, Plugins mit eigenem Store, deine eigenen Skripte und auf Wunsch
 die **MatCloud**, damit ThixFred auf allen deinen Computern gleich eingerichtet ist.
 
@@ -119,6 +119,8 @@ minimieren“ ist es eine gewöhnliche App im Dock). Die App ist (noch) ad hoc s
 **MatCloud** – die Cloud der Thix-Apps (eigenes Repository, Docker, Port 4950). Unter Einstellungen › Cloud
 die Adresse eingeben und **„Im Browser anmelden“**: ThixFred zeigt einen Code und öffnet die Seite der Cloud; dort anmelden
 und bestätigen. Alternativ mit Benutzername und Passwort.
+
+- **Linux** (x64): `ThixFred-linux-x64.tar.gz` entpacken und `./install.sh` starten – ohne Root-Rechte; `./install.sh --remove` entfernt es wieder. Volle Funktion in einer X11-Sitzung, unter Wayland eingeschränkt.
 
 ## Versionen, Kanäle, Updates
 
