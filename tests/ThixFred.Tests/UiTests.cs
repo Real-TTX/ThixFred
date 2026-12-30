@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixFred.Core.Business;
@@ -11,19 +10,9 @@ using ThixFred.Core.Infrastructure;
 using ThixFred.Core.Models;
 using ThixFred.Launcher;
 using ThixFred.Pages;
-
-[assembly: AvaloniaTestApplication(typeof(ThixFred.Tests.UiTestApp))]
+using static ThixFred.Tests.UiLoop;
 
 namespace ThixFred.Tests;
-
-/// <summary>The real app (App.axaml, themes, pages) rendered headless with Skia: real pixels, no screen needed.</summary>
-public static class UiTestApp
-{
-    public static AppBuilder BuildAvaloniaApp() =>
-        AppBuilder.Configure<App>()
-            .UseSkia()
-            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
-}
 
 /// <summary>
 /// The launcher and the settings window driven by the keyboard like a user would, and screenshots of every page
@@ -652,16 +641,6 @@ public sealed class UiTests
         Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(root).OfType<MatFormField>().Distinct()
             .Single(formField => ThixFred.Controls.FormErrors.GetField(formField) == field).Error;
 
-    /// <summary>Runs the dispatcher until the condition holds (background work), at most two seconds.</summary>
-    private static void WaitUntil(Window window, Func<bool> condition)
-    {
-        var watch = System.Diagnostics.Stopwatch.StartNew();
-        while (!condition() && watch.Elapsed < TimeSpan.FromSeconds(2))
-        {
-            Settle(window);
-        }
-    }
-
     private static void ScrollToEnd(Window window)
     {
         foreach (var viewer in window.GetVisualDescendants().OfType<ScrollViewer>().Where(viewer => viewer.IsEffectivelyVisible))
@@ -670,19 +649,6 @@ public sealed class UiTests
         }
 
         Settle(window);
-    }
-
-    private static void Settle(Window window)
-    {
-        for (var round = 0; round < 8; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 
     private static void Save(Window window, string name)

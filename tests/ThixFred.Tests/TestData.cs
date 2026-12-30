@@ -16,6 +16,7 @@ internal sealed class TestData : IDisposable
     /// <param name="folder">A data folder of the test's own that stays after the test (another computer that comes back); null: a new one.</param>
     public TestData(string? folder = null)
     {
+        UiTestApp.BeginTest();
         _keepFolder = folder is not null;
         Folder = folder ?? Path.Combine(Path.GetTempPath(), "thixfred-tests", Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(Folder);
@@ -81,6 +82,18 @@ internal sealed class TestData : IDisposable
     public List<string> TerminalCommands { get; } = [];
 
     public void Dispose()
+    {
+        try
+        {
+            UiTestApp.CloseWindows();
+        }
+        finally
+        {
+            Restore();
+        }
+    }
+
+    private void Restore()
     {
         SyncService.Stop();
         SyncService.HandlerForTests = null;
