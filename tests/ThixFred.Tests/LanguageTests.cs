@@ -5,13 +5,13 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.LogicalTree;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using MatDesktop;
 using ThixFred.Core.Business;
 using ThixFred.Core.Models;
 using ThixFred.Launcher;
 using ThixFred.Pages;
+using static ThixFred.Tests.UiLoop;
 
 namespace ThixFred.Tests;
 
@@ -341,18 +341,5 @@ public sealed partial class LanguageTests : IDisposable
                 yield return content.Content as string;
                 break;
         }
-    }
-
-    private static void Settle(Window window)
-    {
-        for (var round = 0; round < 8; round++)
-        {
-            Dispatcher.UIThread.RunJobs();
-            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
-            Thread.Sleep(15);
-        }
-
-        Dispatcher.UIThread.RunJobs();
-        window.UpdateLayout();
     }
 }

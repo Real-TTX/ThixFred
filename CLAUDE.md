@@ -27,6 +27,11 @@ no image library (icons: the shell / sips + an own PNG writer). The desktop app 
   Windows the store plugins really run), and the **UI rendered headless** (`UiTests`: launcher keyboard flows, list and edit
   pages; `THIXFRED_SCREENSHOTS=<folder>` keeps screenshots – look at them). `TestData` isolates every test: own data folder,
   token store in memory, no policies, no icons, the sample program index, no process ends, nothing starts (`Shell.StartForTests`).
+- **UI tests** (`[AvaloniaFact]`) run on the UI thread, so the app goes on only when the test lets it: through `Settle`, `WaitUntil` and `RunFor` of
+  `UiLoop` (`using static ThixFred.Tests.UiLoop;`), never through a pump of their own. `Dispatcher.RunJobs` looks at the timers only after a job it
+  ran: in a window at rest no `DispatcherTimer` fired. `TestData` begins and ends every test: it waits until the app of the UI test before is gone,
+  and closes the windows a test left (`UiTestApp`; `UiTestAppTests` holds both). Every step that runs tests has `timeout-minutes` and
+  `--blame-hang-timeout` (`WorkflowTests`): a test that hangs is named and ends the job.
 - **Snapshots:** `dotnet run --project src/ThixFred -- --snapshot docs/images [--language en]` draws every window headless (light and dark, 1x):
   `launcher-{search,calc,terminal,console,kill,recent}`, `launcher-theme-<id>`, `main-{plugins,script,store,themes,theme-edit,websearches,
   settings,search,cloud,cloud-code,about}`, `setup-*` (Windows), `toast`, `tray-icon-{windows,macos}`. Temporary data folder with
